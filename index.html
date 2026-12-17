@@ -373,6 +373,35 @@
   .plaque-bande .dept-nom{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase}
   .plaque-centre{text-align:center}
   .plaque-centre .aide{max-width:560px;margin-inline:auto}
+  .plaque-identification{max-width:560px;margin:16px auto 0;display:grid;gap:12px}
+  .plaque-identification .btn-identifier{width:100%}
+  .plaque-identification .btn-identifier[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+  .plaque-identification .btn-identifier[disabled][aria-busy="true"]{opacity:.85;cursor:wait}
+  .btn-identifier .spinner{
+    flex:none;width:19px;height:19px;border-radius:50%;
+    border:3px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:identification-rotation .8s linear infinite;
+  }
+  .btn-identifier .spinner[hidden]{display:none}
+  @keyframes identification-rotation{to{transform:rotate(360deg)}}
+  .identification-resultat{
+    display:none;text-align:left;padding:14px 16px;border-radius:12px;font-size:.98rem;
+  }
+  .identification-resultat.visible{display:block}
+  .identification-resultat strong{color:#fff}
+  .identification-resultat .detail{display:block;margin-top:4px}
+  .identification-resultat.recherche{
+    background:var(--noir-2);border:1px solid #4a4a55;color:var(--texte-2);
+  }
+  .identification-resultat.ok{
+    background:rgba(47,191,113,.1);border:1px solid rgba(47,191,113,.5);color:#c9f2dc;
+  }
+  .identification-resultat.echec{
+    background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.5);color:#ffe1a8;
+  }
+  @media (prefers-reduced-motion:reduce){
+    .btn-identifier .spinner{animation:none}
+  }
   .vehicule-reconnu{
     display:none;margin:0 0 20px;padding:14px 16px;border-radius:12px;
     background:rgba(47,191,113,.1);border:1px solid rgba(47,191,113,.5);color:#c9f2dc;font-size:.98rem;
@@ -841,7 +870,7 @@
           <!-- ÉTAPE 1 : VÉHICULE -->
           <div class="panneau-etape" data-panneau="1">
             <h3 class="panneau-titre">Étape 1 — <span>Votre véhicule</span></h3>
-            <p class="panneau-intro">Commencez par votre plaque d’immatriculation, puis précisez votre véhicule&nbsp;: c’est lui qui détermine les pièces et les temps de main-d’œuvre.</p>
+            <p class="panneau-intro">Commencez par votre plaque d’immatriculation et identifiez votre véhicule en un clic, ou saisissez-le manuellement&nbsp;: c’est lui qui détermine les pièces et les temps de main-d’œuvre.</p>
 
             <div class="champ plaque-centre">
               <label for="devis-plaque">Plaque d’immatriculation</label>
@@ -850,8 +879,15 @@
                 <span class="plaque-bande gauche" aria-hidden="true"><span class="etoiles">★ ★ ★</span><span class="f">F</span></span>
                 <span class="plaque-bande droite" aria-hidden="true"><span class="dept">26</span><span class="dept-nom">Drôme</span></span>
               </div>
-              <p class="aide" id="devis-plaque-aide">La plaque nous permettra de confirmer les pièces exactes pour votre véhicule avant l’intervention. Elle ne remplit pas automatiquement les informations ci-dessous&nbsp;: indiquez aussi la marque et le modèle pour obtenir votre devis tout de suite.</p>
+              <p class="aide" id="devis-plaque-aide">Saisissez votre plaque au format AB-123-CD, puis cliquez sur «&nbsp;Identifier mon véhicule&nbsp;»&nbsp;: la marque, le modèle, la motorisation et l’année se rempliront automatiquement. Si l’identification échoue, vous pourrez toujours saisir votre véhicule manuellement ci-dessous.</p>
               <p class="plaque-etat" id="devis-plaque-etat" aria-live="polite"></p>
+              <div class="plaque-identification">
+                <button type="button" class="btn btn-rouge btn-identifier" id="btn-identifier-vehicule" aria-busy="false" aria-describedby="identification-resultat" disabled>
+                  <span class="spinner" id="identification-spinner" aria-hidden="true" hidden></span>
+                  <span id="btn-identifier-libelle">Identifier mon véhicule</span>
+                </button>
+                <div class="identification-resultat" id="identification-resultat" aria-live="polite"></div>
+              </div>
             </div>
 
             <div class="champ">
@@ -1427,6 +1463,449 @@
   var majPlaqueDevis = brancherPlaque("devis-plaque", "devis-plaque-etat");
   var majPlaqueRdv = brancherPlaque("plaque", "plaque-etat");
 
+  /* ---------------- Identification automatique par plaque (devis, étape 1) ----------------
+     Le bouton appelle le relais du garage, qui interroge le service
+     d'immatriculation. Chaque plaque n'est recherchée qu'une seule fois
+     pendant la visite (résultat gardé en mémoire, succès comme échec) :
+     recliquer réaffiche le résultat sans nouvel appel. En cas d'échec,
+     la saisie manuelle ci-dessous reste entièrement utilisable. */
+  var URL_IDENTIFICATION_PLAQUE = "https://plaque-tdm26.vercel.app/api/plaque?plaque=";
+  var cacheIdentificationPlaque = {};
+  var identificationEnCours = null;
+  var plaqueAffichee = null;
+  var champPlaqueDevis = document.getElementById("devis-plaque");
+  var btnIdentifier = document.getElementById("btn-identifier-vehicule");
+  var libelleIdentifier = document.getElementById("btn-identifier-libelle");
+  var spinnerIdentifier = document.getElementById("identification-spinner");
+  var zoneIdentification = document.getElementById("identification-resultat");
+
+  function plaqueSIV(valeur) {
+    var c = String(valeur || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(c) ? formaterPlaque(c) : "";
+  }
+  function majBoutonIdentifier() {
+    if (!btnIdentifier) return;
+    var plaque = plaqueSIV(champPlaqueDevis.value);
+    var enCache = plaque ? cacheIdentificationPlaque[plaque] : null;
+    btnIdentifier.disabled = !plaque || !!identificationEnCours;
+    btnIdentifier.setAttribute("aria-busy", identificationEnCours ? "true" : "false");
+    if (spinnerIdentifier) spinnerIdentifier.hidden = !identificationEnCours;
+    if (libelleIdentifier) {
+      libelleIdentifier.textContent = identificationEnCours
+        ? "Recherche de votre véhicule…"
+        : (enCache && enCache.etat === "ok"
+            ? "Véhicule identifié — réafficher"
+            : "Identifier mon véhicule");
+    }
+  }
+  function afficherIdentification(plaque, classe, titre, details) {
+    plaqueAffichee = plaque;
+    zoneIdentification.className = "identification-resultat visible " + classe;
+    zoneIdentification.textContent = "";
+    var fort = document.createElement("strong");
+    fort.textContent = titre;
+    zoneIdentification.appendChild(fort);
+    (details || []).forEach(function (detail) {
+      if (!detail) return;
+      var ligne = document.createElement("span");
+      ligne.className = "detail";
+      ligne.textContent = detail;
+      zoneIdentification.appendChild(ligne);
+    });
+  }
+  function afficherEchecIdentification(plaque, message) {
+    afficherIdentification(plaque, "echec",
+      "Identification impossible pour la plaque " + plaque + ".",
+      [message + " Saisissez votre véhicule manuellement ci-dessous, ou choisissez " +
+       "un véhicule fréquent : votre devis fonctionnera de la même façon."]);
+    majBoutonIdentifier();
+  }
+
+  function textePropre(valeur) {
+    if (valeur === null || valeur === undefined || typeof valeur === "object") return "";
+    return String(valeur).trim().replace(/\s+/g, " ");
+  }
+  /* Aplati la réponse JSON (objet direct ou imbriqué) en champs cherchables,
+     insensibles à la casse et aux séparateurs : CarMake, car_make, carMake… */
+  function champsAPlats(donnees) {
+    var champs = {};
+    var file = [donnees];
+    var vus = 0;
+    while (file.length && vus < 200) {
+      var courant = file.shift();
+      vus += 1;
+      if (!courant || typeof courant !== "object") continue;
+      if (Array.isArray(courant)) {
+        courant.forEach(function (item) { file.push(item); });
+        continue;
+      }
+      Object.keys(courant).forEach(function (cle) {
+        var valeur = courant[cle];
+        if (valeur !== null && typeof valeur === "object") { file.push(valeur); return; }
+        var cleN = cle.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!(cleN in champs) && textePropre(valeur)) champs[cleN] = textePropre(valeur);
+      });
+    }
+    return champs;
+  }
+  function premierChamp(champs, cles) {
+    for (var i = 0; i < cles.length; i += 1) {
+      if (champs[cles[i]]) return champs[cles[i]];
+    }
+    return "";
+  }
+  var MARQUES_CANONIQUES = {
+    peugeot: "Peugeot", renault: "Renault", citroen: "Citroën", dacia: "Dacia",
+    volkswagen: "Volkswagen", toyota: "Toyota", ford: "Ford", opel: "Opel",
+    nissan: "Nissan", hyundai: "Hyundai", kia: "Kia", fiat: "Fiat", audi: "Audi",
+    bmw: "BMW", mercedesbenz: "Mercedes-Benz", mercedes: "Mercedes-Benz",
+    volvo: "Volvo", tesla: "Tesla", seat: "Seat", skoda: "Skoda", suzuki: "Suzuki",
+    mitsubishi: "Mitsubishi", mazda: "Mazda", honda: "Honda", mini: "Mini",
+    smart: "Smart", jeep: "Jeep", landrover: "Land Rover", alfaromeo: "Alfa Romeo",
+    jaguar: "Jaguar", porsche: "Porsche", chevrolet: "Chevrolet", chrysler: "Chrysler",
+    dodge: "Dodge", ds: "DS", mg: "MG", abarth: "Abarth", cupra: "Cupra",
+    lancia: "Lancia", subaru: "Subaru", lexus: "Lexus", infiniti: "Infiniti",
+    ssangyong: "SsangYong", isuzu: "Isuzu", iveco: "Iveco", renaulttrucks: "Renault Trucks"
+  };
+  function formaterMarque(brut) {
+    var t = textePropre(brut);
+    if (!t) return "";
+    var cle = normaliserTexte(t).replace(/[^a-z0-9]/g, "");
+    if (MARQUES_CANONIQUES[cle]) return MARQUES_CANONIQUES[cle];
+    if (t === t.toUpperCase()) {
+      return t.toLowerCase().replace(/(^|[\s-])([a-zà-ÿ])/g, function (m, sep, lettre) {
+        return sep + lettre.toUpperCase();
+      });
+    }
+    return t;
+  }
+  function formaterModele(brut) {
+    var t = textePropre(brut);
+    if (!t) return "";
+    if (t === t.toUpperCase()) {
+      t = t.split(/([\s-])/).map(function (partie) {
+        if (!partie || /^[\s-]$/.test(partie)) return partie;
+        if (/^\d/.test(partie) || partie.length <= 3) return partie;
+        if (/^(IV|VI{1,3}|IX|X{1,3})$/.test(partie)) return partie;
+        return partie.charAt(0) + partie.slice(1).toLowerCase();
+      }).join("");
+    }
+    return t
+      .replace(/\bPuretech\b/g, "PureTech")
+      .replace(/\bBluehdi\b/g, "BlueHDi")
+      .replace(/\bHdi\b/g, "HDi")
+      .replace(/\bTCE\b/g, "TCe")
+      .replace(/\bTce\b/g, "TCe")
+      .replace(/\bTsi\b/g, "TSI")
+      .replace(/\bTfsi\b/g, "TFSI")
+      .replace(/\bDci\b/g, "dCi")
+      .replace(/\bTdi\b/g, "TDI");
+  }
+  var MARQUES_DESCRIPTION = [
+    "Alfa Romeo", "Aston Martin", "Land Rover", "Mercedes-Benz", "Mercedes Benz",
+    "Rolls-Royce", "Great Wall", "Renault Trucks", "Peugeot", "Renault", "Citroën",
+    "Citroen", "Dacia", "Volkswagen", "Toyota", "Ford", "Opel", "Nissan", "Hyundai",
+    "Kia", "Fiat", "Audi", "BMW", "Volvo", "Tesla", "Seat", "Skoda", "Suzuki",
+    "Mitsubishi", "Mazda", "Honda", "Mini", "Smart", "Jeep", "Jaguar", "Porsche",
+    "Chevrolet", "Chrysler", "Dodge", "Abarth", "Cupra", "Lancia", "Subaru",
+    "Lexus", "Infiniti", "SsangYong", "Isuzu", "Iveco", "DS", "MG"
+  ];
+  function analyserDescription(description) {
+    var resultat = { marque: "", modele: "", reste: "" };
+    var desc = textePropre(description);
+    if (!desc) return resultat;
+    var descN = normaliserTexte(desc);
+    var reste = "";
+    for (var i = 0; i < MARQUES_DESCRIPTION.length; i += 1) {
+      var prefixe = normaliserTexte(MARQUES_DESCRIPTION[i]);
+      if (descN === prefixe || descN.indexOf(prefixe + " ") === 0 ||
+          descN.indexOf(prefixe + "-") === 0) {
+        resultat.marque = formaterMarque(MARQUES_DESCRIPTION[i]);
+        reste = desc.slice(MARQUES_DESCRIPTION[i].length).replace(/^[\s-]+/, "");
+        break;
+      }
+    }
+    if (!resultat.marque) {
+      var mots = desc.split(" ");
+      resultat.marque = formaterMarque(mots[0]);
+      reste = mots.slice(1).join(" ");
+    }
+    if (reste) {
+      var parties = reste.split(" ");
+      resultat.modele = formaterModele(parties[0]);
+      resultat.reste = parties.slice(1).join(" ");
+    }
+    return resultat;
+  }
+  function formaterCylindree(brut) {
+    var t = textePropre(brut);
+    if (!t) return "";
+    var m = t.replace(",", ".").match(/\d+(?:\.\d+)?/);
+    if (!m) return t;
+    var n = parseFloat(m[0]);
+    if (n >= 300) n = n / 1000;
+    if (n > 0 && n < 10) return n.toFixed(1).replace(".", ",") + " L";
+    return t;
+  }
+  function contientMot(texteNormalise, mots) {
+    for (var i = 0; i < mots.length; i += 1) {
+      if (texteNormalise.indexOf(" " + mots[i] + " ") !== -1) return true;
+    }
+    return false;
+  }
+  /* Ramène l'énergie renvoyée (FuelType, description, variante…) aux choix
+     du champ Motorisation : Essence, Diesel, Hybride, Électrique, GPL. */
+  function motorisationDepuisEnergie(brut) {
+    var t = " " + normaliserTexte(brut).replace(/[^a-z0-9]+/g, " ").trim() + " ";
+    if (t === "  ") return "";
+    var essence = contientMot(t, ["essence", "petrol", "gasoline", "sp95", "sp98",
+      "e10", "e85", "ethanol", "puretech", "tce", "tsi", "tfsi", "vti", "thp",
+      "mpi", "fsi", "gdi", "sce", "vtec", "ecoboost"]);
+    var electrique = contientMot(t, ["electrique", "electric", "bev", "ze", "ev"]);
+    if (essence && electrique) return "Hybride";
+    if (contientMot(t, ["hybride", "hybrid", "phev", "hev", "mhev", "hsd",
+        "e tech", "etech", "plug in", "plugin"])) return "Hybride";
+    if (electrique) return "Électrique";
+    if (contientMot(t, ["gpl", "lpg", "autogas", "bicarburation"])) return "GPL";
+    if (contientMot(t, ["diesel", "gasoil", "gazole", "hdi", "bluehdi", "tdi",
+        "dci", "cdti", "jtd", "crdi", "d4d", "cdi", "multijet", "ecoblue",
+        "ddis"])) return "Diesel";
+    if (essence) return "Essence";
+    return "";
+  }
+  function extraireVehiculeIdentifie(donnees) {
+    if (typeof donnees === "string" && textePropre(donnees)) {
+      donnees = { Description: donnees };
+    }
+    var champs = champsAPlats(donnees);
+    var description = premierChamp(champs,
+      ["description", "vehicledescription", "designation", "libelle"]);
+    var marque = formaterMarque(premierChamp(champs,
+      ["carmake", "makedescription", "make", "brand", "marque", "manufacturer", "constructeur"]));
+    var modele = formaterModele(premierChamp(champs,
+      ["carmodel", "modeldescription", "model", "modele", "modelname"]));
+    var variante = textePropre(premierChamp(champs,
+      ["variant", "variante", "variantdescription", "modelvariant", "version", "trim", "finition"]));
+    var energieBrute = premierChamp(champs,
+      ["fueltype", "fueldescription", "fuel", "energy", "energie", "carburant", "motorisation"]);
+    var cylindree = formaterCylindree(premierChamp(champs,
+      ["enginesize", "enginecapacity", "cylindree", "displacement", "enginevolume", "capacity"]));
+    var anneeBrute = premierChamp(champs,
+      ["registrationyear", "registrationdate", "firstregistrationdate",
+       "firstregistration", "datemiseencirculation", "miseencirculation",
+       "productionyear", "modelyear", "year", "annee"]);
+    var anneeMatch = anneeBrute.match(/(?:19|20)\d{2}/);
+    var annee = anneeMatch ? Number(anneeMatch[0]) : 0;
+
+    var depuisDescription = analyserDescription(description);
+    if (!marque) marque = depuisDescription.marque;
+    var resteDescription = "";
+    if (depuisDescription.modele &&
+        normaliserTexte(depuisDescription.marque) === normaliserTexte(marque)) {
+      if (!modele) modele = depuisDescription.modele;
+      resteDescription = depuisDescription.reste;
+    }
+    if (!marque && !modele && !description) return null;
+
+    /* Modèle complété par la variante / motorisation quand elle apporte
+       une précision utile au garage (ex. « 208 1.2 PureTech 75 Active »). */
+    var modeleComplet = modele;
+    var precision = formaterModele(variante || resteDescription);
+    if (precision) {
+      var modeleN = normaliserTexte(modele);
+      var precisionN = normaliserTexte(precision);
+      if (modele && precisionN.indexOf(modeleN) === 0 && precision.length <= 60) {
+        modeleComplet = precision;
+      } else if (modele && modeleN.indexOf(precisionN) === -1 && precision.length <= 48) {
+        modeleComplet = modele + " " + precision;
+      } else if (!modele) {
+        modeleComplet = precision;
+      }
+      if (modeleComplet.length > 70) modeleComplet = modele || precision;
+    }
+    if (cylindree && !variante && modeleComplet) {
+      var nombreCylindree = cylindree.replace(" L", "");
+      if (modeleComplet.indexOf(nombreCylindree) === -1 &&
+          modeleComplet.indexOf(nombreCylindree.replace(",", ".")) === -1) {
+        modeleComplet += " " + cylindree;
+      }
+    }
+
+    var motorisation = motorisationDepuisEnergie(energieBrute) ||
+      motorisationDepuisEnergie(description + " " + variante);
+    return {
+      marque: marque,
+      modele: modeleComplet,
+      motorisation: motorisation,
+      energieBrute: energieBrute,
+      annee: annee,
+      cylindree: cylindree,
+      variante: variante,
+      description: description
+    };
+  }
+  function appliquerVehiculeIdentifie(plaque, vehicule) {
+    function remplir(id, valeur) {
+      if (!valeur) return;
+      var champ = document.getElementById(id);
+      champ.value = valeur;
+      champ.setAttribute("aria-invalid", "false");
+    }
+    remplir("devis-marque", vehicule.marque);
+    remplir("devis-modele", vehicule.modele);
+    remplir("devis-motorisation", vehicule.motorisation);
+    if (vehicule.annee >= 1990 && vehicule.annee <= 2027) {
+      remplir("devis-annee", String(vehicule.annee));
+    }
+    if (typeof selectVehiculeConnu !== "undefined" && selectVehiculeConnu) {
+      selectVehiculeConnu.value = "";
+    }
+    if (typeof zoneReconnu !== "undefined" && zoneReconnu) {
+      zoneReconnu.classList.remove("visible");
+      zoneReconnu.textContent = "";
+    }
+    if (typeof vehiculeReconnuActuel !== "undefined") vehiculeReconnuActuel = null;
+    if (typeof majModelesConnusDevis === "function") majModelesConnusDevis();
+    if (typeof majRecapVehicule === "function") majRecapVehicule();
+
+    var titre = [vehicule.marque, vehicule.modele,
+      vehicule.annee ? "(" + vehicule.annee + ")" : ""].filter(Boolean).join(" ");
+    var details = [];
+    var ligneEnergie = [vehicule.motorisation || vehicule.energieBrute,
+      vehicule.cylindree && titre.indexOf(vehicule.cylindree) === -1
+        ? "Cylindrée " + vehicule.cylindree : ""].filter(Boolean).join(" · ");
+    if (ligneEnergie) details.push(ligneEnergie);
+    if (vehicule.description &&
+        normaliserTexte(titre).indexOf(normaliserTexte(vehicule.description)) === -1 &&
+        normaliserTexte(vehicule.description) !==
+          normaliserTexte(vehicule.marque + " " + vehicule.modele)) {
+      details.push(formaterModele(vehicule.description));
+    }
+    var manquants = [];
+    if (!document.getElementById("devis-marque").value.trim()) manquants.push("la marque");
+    if (!document.getElementById("devis-modele").value.trim()) manquants.push("le modèle");
+    if (!document.getElementById("devis-motorisation").value) manquants.push("la motorisation");
+    var anneeSaisie = Number(document.getElementById("devis-annee").value);
+    if (!anneeSaisie || anneeSaisie < 1990 || anneeSaisie > 2027) manquants.push("l’année");
+    details.push(manquants.length
+      ? "Il reste à préciser ci-dessous : " + manquants.join(", ") +
+        ". Chaque champ pré-rempli reste modifiable manuellement."
+      : "Marque, modèle, motorisation et année sont pré-remplis ci-dessous : " +
+        "vérifiez-les, ajoutez le kilométrage si vous le connaissez, puis continuez. " +
+        "Chaque champ reste modifiable manuellement.");
+    afficherIdentification(plaque, "ok", "Véhicule identifié : " + titre, details);
+    majBoutonIdentifier();
+  }
+  function identifierVehiculeParPlaque() {
+    var plaque = plaqueSIV(champPlaqueDevis.value);
+    if (!plaque) {
+      afficherIdentification("", "echec",
+        "Plaque incomplète ou au format inhabituel.",
+        ["L’identification automatique fonctionne avec les plaques au format AB-123-CD. " +
+         "Vérifiez la plaque, ou saisissez votre véhicule manuellement ci-dessous."]);
+      champPlaqueDevis.focus();
+      return;
+    }
+    champPlaqueDevis.value = plaque;
+    majPlaqueDevis();
+    var enCache = cacheIdentificationPlaque[plaque];
+    if (enCache) {
+      /* Une seule recherche par plaque : on réaffiche le résultat déjà obtenu. */
+      if (enCache.etat === "ok") appliquerVehiculeIdentifie(plaque, enCache.vehicule);
+      else if (enCache.etat === "echec") afficherEchecIdentification(plaque, enCache.message);
+      return;
+    }
+    identificationEnCours = plaque;
+    cacheIdentificationPlaque[plaque] = { etat: "en-cours" };
+    afficherIdentification(plaque, "recherche",
+      "Recherche de votre véhicule…",
+      ["Identification à partir de la plaque " + plaque + ", un instant."]);
+    majBoutonIdentifier();
+
+    var controleur = window.AbortController ? new AbortController() : null;
+    var minuteur = controleur
+      ? setTimeout(function () { controleur.abort(); }, 15000) : null;
+    var requete;
+    try {
+      requete = fetch(URL_IDENTIFICATION_PLAQUE + encodeURIComponent(plaque), {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        signal: controleur ? controleur.signal : undefined
+      });
+    } catch (e) {
+      requete = Promise.reject(e);
+    }
+    requete
+      .then(function (reponse) {
+        return reponse.text().then(function (texte) {
+          var donnees = null;
+          try { donnees = JSON.parse(texte); } catch (e) { donnees = null; }
+          if (!reponse.ok) {
+            var erreur = new Error("identification-refusee");
+            erreur.statut = reponse.status;
+            throw erreur;
+          }
+          if (!donnees) {
+            var erreurJson = new Error("reponse-illisible");
+            throw erreurJson;
+          }
+          return donnees;
+        });
+      })
+      .then(function (donnees) {
+        var vehicule = extraireVehiculeIdentifie(donnees);
+        if (!vehicule) {
+          var champs = champsAPlats(donnees);
+          var messageApi = normaliserTexte(
+            premierChamp(champs, ["error", "message", "erreur"]));
+          var introuvable = !messageApi ||
+            /not found|introuvable|aucun|unknown|no data|no result/.test(messageApi);
+          var erreur = new Error(introuvable ? "vehicule-introuvable" : "service-indisponible");
+          erreur.introuvable = introuvable;
+          throw erreur;
+        }
+        cacheIdentificationPlaque[plaque] = { etat: "ok", vehicule: vehicule };
+        /* Si la plaque a été modifiée pendant la recherche, on ne remplit
+           pas les champs avec le véhicule de l'ancienne plaque. */
+        if (plaqueSIV(champPlaqueDevis.value) === plaque) {
+          appliquerVehiculeIdentifie(plaque, vehicule);
+        }
+      })
+      .catch(function (erreur) {
+        var introuvable = erreur && (erreur.introuvable || erreur.statut === 404);
+        var message = introuvable
+          ? "Aucun véhicule n’a été trouvé pour cette plaque."
+          : "Le service d’identification n’a pas répondu.";
+        cacheIdentificationPlaque[plaque] = { etat: "echec", message: message };
+        if (plaqueSIV(champPlaqueDevis.value) === plaque) {
+          afficherEchecIdentification(plaque, message);
+        }
+      })
+      .then(function () {
+        if (minuteur) clearTimeout(minuteur);
+        if (identificationEnCours === plaque) identificationEnCours = null;
+        majBoutonIdentifier();
+      });
+  }
+  if (btnIdentifier && champPlaqueDevis && zoneIdentification) {
+    btnIdentifier.addEventListener("click", identifierVehiculeParPlaque);
+    champPlaqueDevis.addEventListener("input", function () {
+      if (plaqueAffichee && plaqueSIV(champPlaqueDevis.value) !== plaqueAffichee) {
+        plaqueAffichee = null;
+        zoneIdentification.className = "identification-resultat";
+        zoneIdentification.textContent = "";
+      }
+      majBoutonIdentifier();
+    });
+    champPlaqueDevis.addEventListener("keydown", function (evenement) {
+      if (evenement.key === "Enter") {
+        evenement.preventDefault();
+        if (!btnIdentifier.disabled) identifierVehiculeParPlaque();
+      }
+    });
+    majBoutonIdentifier();
+  }
+
   /* ---------------- Chiffrage détaillé (devis en ligne) ---------------- */
   /* ================================================================
      TARIFS DU GARAGE — À MODIFIER ICI, TOUT EST AU MÊME ENDROIT
@@ -1681,7 +2160,7 @@
     if (manquants.length) {
       var erreurDevis = document.getElementById("erreur-devis");
       erreurDevis.textContent = "Il manque : " + manquants.join(", ") +
-        " pour continuer. La plaque seule ne suffit pas à identifier votre véhicule : précisez ces informations, la plaque nous servira à confirmer les pièces exactes.";
+        " pour continuer. Cliquez sur « Identifier mon véhicule » avec votre plaque au format AB-123-CD pour les pré-remplir, ou saisissez-les manuellement.";
       erreurDevis.classList.add("visible");
       erreurDevis.scrollIntoView({ behavior: "smooth", block: "center" });
       if (premier) premier.focus({ preventScroll: true });
@@ -2902,8 +3381,8 @@
   majModelesFiltres();
   afficherFiltres();
   /* Pré-remplissage du devis depuis la base Filtres : véhicules fréquents
-     et reconnaissance marque + modèle (la plaque seule n'identifie pas
-     le véhicule sans service d'immatriculation dédié). */
+     et reconnaissance marque + modèle (en complément de l'identification
+     automatique par plaque et de la saisie manuelle). */
   var selectVehiculeConnu = document.getElementById("devis-vehicule-connu");
   var listeModelesConnus = document.getElementById("modeles-connus");
   var zoneReconnu = document.getElementById("vehicule-reconnu");
