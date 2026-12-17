@@ -2523,10 +2523,13 @@
   // Envoi automatique par email au garage via FormSubmit (service de formulaire
   // sans serveur, adapté à l'hébergement statique GitHub Pages).
   // On utilise la chaîne aléatoire fournie par l'email d'activation FormSubmit
-  // à la place de l'adresse email brute : avec l'adresse en clair, les envois
-  // échouaient pour les clients (notamment depuis le navigateur intégré
-  // Facebook) alors que le test du garage passait.
-  var POINT_ENVOI = "https://formsubmit.co/ajax/a3d9f0734b210ce9c35d2e95b8643d1b";
+  // à la place de l'adresse email brute.
+  // IMPORTANT : endpoint CLASSIQUE, pas /ajax/. Diagnostic du 17/12/2026 :
+  // l'endpoint /ajax/ renvoie un 403 dans le navigateur intégré Facebook —
+  // la demande d'une cliente arrivait bien par email au garage, mais son
+  // téléphone affichait « L'envoi n'a pas abouti ». L'endpoint classique
+  // (celui des formulaires HTML ordinaires) ne renvoie pas ce 403.
+  var POINT_ENVOI = "https://formsubmit.co/a3d9f0734b210ce9c35d2e95b8643d1b";
   var formulaire = document.getElementById("formulaire-rdv");
   var erreur = document.getElementById("erreur-formulaire");
   var confirmation = document.getElementById("confirmation");
@@ -2537,34 +2540,69 @@
   var envoiEnCours = false;
 
   function envoyerAuGarage(charge) {
-    // Envoi en mode « no-cors » avec FormData, SANS lecture de la réponse.
-    // Diagnostic confirmé le 17/12/2026 : la demande d'une cliente arrivée
-    // depuis le navigateur intégré Facebook EST bien parvenue par email au
-    // garage, mais son téléphone affichait « L'envoi n'a pas abouti » car
-    // ce navigateur empêche de lire la réponse FormSubmit (CORS/réponse
-    // illisible) et le site concluait à tort à un échec. Exiger un
-    // « success » lisible est donc le bug, pas la solution.
-    // En no-cors, la réponse est opaque (illisible, assumé) : la promesse
-    // se résout dès que la requête a été transmise et qu'une réponse —
-    // quelle qu'elle soit — revient ; elle ne rejette qu'en cas d'erreur
-    // réseau franche (hors ligne, DNS, délai dépassé). On affiche alors
-    // « Demande envoyée au garage ! », le garage confirmant par téléphone,
-    // avec les boutons SMS/WhatsApp visibles en discret par sécurité.
+    // Envoi « fire-and-forget » vers l'endpoint classique FormSubmit, en
+    // mode no-cors avec FormData, SANS jamais lire ni attendre la réponse.
+    // Leçon du 17/12/2026 : dans le navigateur intégré Facebook, la réponse
+    // du service d'envoi est illisible / en erreur (403 sur /ajax/) alors
+    // même que l'email arrive bien au garage. Toute logique qui conclut à
+    // un échec à partir de cette réponse affiche donc un faux échec au
+    // client. Règle définitive : dès que l'envoi est déclenché, on affiche
+    // « Demande envoyée au garage ! » (le garage confirme par téléphone,
+    // boutons SMS/WhatsApp visibles en discret par sécurité). Le seul cas
+    // d'écran d'échec restant : le navigateur se sait hors ligne
+    // (navigator.onLine === false), là l'envoi ne peut pas partir.
     // Une seule tentative : réessayer après une réponse illisible
     // enverrait la demande en double au garage.
-    var controleur = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 25000) : null;
-    var formData = new FormData();
-    Object.keys(charge).forEach(function (cle) { formData.append(cle, charge[cle]); });
-    var options = { method: "POST", mode: "no-cors", body: formData };
-    if (controleur) options.signal = controleur.signal;
-    return fetch(POINT_ENVOI, options).then(function () {
-      if (minuteur) clearTimeout(minuteur);
-      // Réponse opaque volontairement non lue : l'envoi est parti.
-    }, function (err) {
-      if (minuteur) clearTimeout(minuteur);
-      throw err;
-    });
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      return Promise.reject(new Error("hors ligne"));
+    }
+    try {
+      if (typeof fetch === "function") {
+        var formData = new FormData();
+        Object.keys(charge).forEach(function (cle) { formData.append(cle, charge[cle]); });
+        // keepalive : la requête survit même si le client quitte la page
+        // juste après avoir vu la confirmation.
+        var requete = fetch(POINT_ENVOI, {
+          method: "POST", mode: "no-cors", body: formData, keepalive: true
+        });
+        // Réponse opaque volontairement ignorée, rejet avalé : il ne doit
+        // jamais transformer un envoi parti en faux échec à l'écran.
+        if (requete && typeof requete.catch === "function") {
+          requete.catch(function () {});
+        }
+      } else {
+        // Navigateur sans fetch : formulaire classique dans un iframe caché,
+        // exactement l'usage prévu par l'endpoint classique FormSubmit.
+        var cadre = document.createElement("iframe");
+        cadre.name = "envoi-garage-" + Date.now();
+        cadre.style.display = "none";
+        cadre.setAttribute("aria-hidden", "true");
+        document.body.appendChild(cadre);
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = POINT_ENVOI;
+        form.target = cadre.name;
+        form.style.display = "none";
+        Object.keys(charge).forEach(function (cle) {
+          var champ = document.createElement("input");
+          champ.type = "hidden";
+          champ.name = cle;
+          champ.value = charge[cle];
+          form.appendChild(champ);
+        });
+        document.body.appendChild(form);
+        form.submit();
+        setTimeout(function () {
+          if (form.parentNode) form.parentNode.removeChild(form);
+          if (cadre.parentNode) cadre.parentNode.removeChild(cadre);
+        }, 60000);
+      }
+    } catch (err) {
+      // Même un déclenchement qui lève ne doit pas afficher un faux échec :
+      // l'écran de confirmation, avec SMS/WhatsApp en discret, reste la
+      // voie sûre pour ne jamais perdre le client.
+    }
+    return Promise.resolve();
   }
 
   function afficherConfirmation(envoye) {
