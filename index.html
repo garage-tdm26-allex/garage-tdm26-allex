@@ -680,7 +680,7 @@
         <h2>Chiffrez votre réparation, ligne par ligne</h2>
         <p>Renseignez votre véhicule, cochez une ou plusieurs opérations&nbsp;: le site calcule immédiatement
         votre devis détaillé — pièces estimées, temps de main-d’œuvre barémé indicatif,
-        taux horaire atelier de <strong id="taux-horaire-affiche">60&nbsp;€ HT / h</strong>, TVA et total HT/TTC.
+        taux horaires atelier <strong id="taux-horaire-affiche">T1 mécanique courante&nbsp;: 67,65&nbsp;€ HT/h · T2 mécanique complexe&nbsp;: 74,68&nbsp;€ HT/h · T3 diagnostic / électronique&nbsp;: 105&nbsp;€ HT/h</strong>, TVA et total HT/TTC.
         Quand des opérations se recouvrent (roues déjà démontées, vidange incluse dans la révision…),
         le démontage commun est déduit.</p>
       </div>
@@ -1203,8 +1203,10 @@
   /* ================================================================
      TARIFS DU GARAGE — À MODIFIER ICI, TOUT EST AU MÊME ENDROIT
      ----------------------------------------------------------------
-     TAUX_HORAIRE_HT : taux horaire atelier en € HT (TVA 20 % en plus).
-       Ex. 60 € HT = 72 € TTC de l'heure.
+     TAUX_HORAIRES_HT : taux horaires atelier en € HT (TVA 20 % en plus).
+       T1 mécanique courante, T2 mécanique complexe (distribution,
+       embrayage…), T3 diagnostic / électronique. Chaque opération
+       indique son taux dans son champ "taux".
      OPERATIONS : pour chaque opération,
        pieces = fourchette estimée des pièces en € HT [mini, maxi],
        temps  = temps de main-d'œuvre barémé indicatif, en heures
@@ -1213,28 +1215,31 @@
        démontage (temps en heures déduit, pieces:true = les pièces de
        la 2e opération sont déjà comprises dans la 1re).
      ================================================================ */
-  var TAUX_HORAIRE_HT = 60;
+  var TAUX_HORAIRES_HT = { T1: 67.65, T2: 74.68, T3: 105 };
+  var LIBELLES_TAUX = { T1: "mécanique courante", T2: "mécanique complexe", T3: "diagnostic / électronique" };
   var TAUX_TVA = 0.20;
+  function tauxHT(code) { return TAUX_HORAIRES_HT[code] || TAUX_HORAIRES_HT.T1; }
+  function formatTaux(n) { return n.toFixed(2).replace(".", ",").replace(/,00$/, ""); }
   var OPERATIONS = [
-    { id: "vidange", nom: "Vidange (huile + filtre à huile)", pieces: [50, 80], temps: 0.75, rdv: "Vidange", thermique: true, note: "Huile adaptée à votre moteur" },
-    { id: "revision", nom: "Révision complète", pieces: [95, 165], temps: 1.5, rdv: "Révision", note: "Vidange + filtres + contrôles" },
-    { id: "filtre-air", nom: "Filtre à air moteur", pieces: [18, 32], temps: 0.3, rdv: "Révision", thermique: true },
-    { id: "filtre-habitacle", nom: "Filtre d’habitacle", pieces: [20, 38], temps: 0.4, rdv: "Révision", note: "Charbon actif selon version" },
-    { id: "filtre-carburant", nom: "Filtre à carburant", pieces: [30, 65], temps: 0.6, rdv: "Révision", thermique: true, note: "Surtout diesel" },
-    { id: "plaquettes-av", nom: "Plaquettes de frein avant", pieces: [45, 85], temps: 1, rdv: "Freinage" },
-    { id: "disques-av", nom: "Disques + plaquettes avant", pieces: [130, 230], temps: 1.5, rdv: "Freinage" },
-    { id: "plaquettes-ar", nom: "Plaquettes de frein arrière", pieces: [40, 75], temps: 1, rdv: "Freinage", note: "Frein de parking électrique : à confirmer" },
-    { id: "liquide-frein", nom: "Liquide de frein (remplacement)", pieces: [15, 25], temps: 0.75, rdv: "Freinage" },
-    { id: "distribution", nom: "Distribution (kit + pompe à eau)", pieces: [220, 380], temps: 4.5, rdv: "Autre", thermique: true, note: "Immobilisation : une journée" },
-    { id: "courroie-accessoire", nom: "Courroie d’accessoire (kit)", pieces: [45, 95], temps: 1, rdv: "Autre", thermique: true },
-    { id: "embrayage", nom: "Embrayage (kit complet)", pieces: [280, 480], temps: 5, rdv: "Autre", thermique: true, note: "Volant moteur bi-masse non compris" },
-    { id: "amortisseurs-av", nom: "Amortisseurs avant (la paire)", pieces: [180, 320], temps: 2, rdv: "Autre", note: "Géométrie conseillée ensuite" },
-    { id: "amortisseurs-ar", nom: "Amortisseurs arrière (la paire)", pieces: [130, 240], temps: 1.5, rdv: "Autre" },
-    { id: "geometrie", nom: "Géométrie / parallélisme", pieces: [0, 0], temps: 0.8, rdv: "Autre" },
-    { id: "batterie", nom: "Batterie", pieces: [85, 165], temps: 0.4, rdv: "Autre", note: "Stop & Start (AGM/EFB) : haut de fourchette" },
-    { id: "climatisation", nom: "Climatisation (recharge)", pieces: [35, 65], temps: 0.8, rdv: "Climatisation", note: "Gaz et consommables compris" },
-    { id: "bougies", nom: "Bougies d’allumage", pieces: [45, 110], temps: 0.8, rdv: "Révision", thermique: true, note: "Essence / hybride essence" },
-    { id: "diagnostic", nom: "Diagnostic électronique", pieces: [0, 0], temps: 0.75, rdv: "Diagnostic", note: "Lecture défauts + recherche de panne" }
+    { id: "vidange", taux: "T1", nom: "Vidange (huile + filtre à huile)", pieces: [50, 80], temps: 0.75, rdv: "Vidange", thermique: true, note: "Huile adaptée à votre moteur" },
+    { id: "revision", taux: "T1", nom: "Révision complète", pieces: [95, 165], temps: 1.5, rdv: "Révision", note: "Vidange + filtres + contrôles" },
+    { id: "filtre-air", taux: "T1", nom: "Filtre à air moteur", pieces: [18, 32], temps: 0.3, rdv: "Révision", thermique: true },
+    { id: "filtre-habitacle", taux: "T1", nom: "Filtre d’habitacle", pieces: [20, 38], temps: 0.4, rdv: "Révision", note: "Charbon actif selon version" },
+    { id: "filtre-carburant", taux: "T1", nom: "Filtre à carburant", pieces: [30, 65], temps: 0.6, rdv: "Révision", thermique: true, note: "Surtout diesel" },
+    { id: "plaquettes-av", taux: "T1", nom: "Plaquettes de frein avant", pieces: [45, 85], temps: 1, rdv: "Freinage" },
+    { id: "disques-av", taux: "T1", nom: "Disques + plaquettes avant", pieces: [130, 230], temps: 1.5, rdv: "Freinage" },
+    { id: "plaquettes-ar", taux: "T1", nom: "Plaquettes de frein arrière", pieces: [40, 75], temps: 1, rdv: "Freinage", note: "Frein de parking électrique : à confirmer" },
+    { id: "liquide-frein", taux: "T1", nom: "Liquide de frein (remplacement)", pieces: [15, 25], temps: 0.75, rdv: "Freinage" },
+    { id: "distribution", taux: "T2", nom: "Distribution (kit + pompe à eau)", pieces: [220, 380], temps: 4.5, rdv: "Autre", thermique: true, note: "Immobilisation : une journée" },
+    { id: "courroie-accessoire", taux: "T2", nom: "Courroie d’accessoire (kit)", pieces: [45, 95], temps: 1, rdv: "Autre", thermique: true },
+    { id: "embrayage", taux: "T2", nom: "Embrayage (kit complet)", pieces: [280, 480], temps: 5, rdv: "Autre", thermique: true, note: "Volant moteur bi-masse non compris" },
+    { id: "amortisseurs-av", taux: "T2", nom: "Amortisseurs avant (la paire)", pieces: [180, 320], temps: 2, rdv: "Autre", note: "Géométrie conseillée ensuite" },
+    { id: "amortisseurs-ar", taux: "T2", nom: "Amortisseurs arrière (la paire)", pieces: [130, 240], temps: 1.5, rdv: "Autre" },
+    { id: "geometrie", taux: "T2", nom: "Géométrie / parallélisme", pieces: [0, 0], temps: 0.8, rdv: "Autre" },
+    { id: "batterie", taux: "T1", nom: "Batterie", pieces: [85, 165], temps: 0.4, rdv: "Autre", note: "Stop & Start (AGM/EFB) : haut de fourchette" },
+    { id: "climatisation", taux: "T2", nom: "Climatisation (recharge)", pieces: [35, 65], temps: 0.8, rdv: "Climatisation", note: "Gaz et consommables compris" },
+    { id: "bougies", taux: "T1", nom: "Bougies d’allumage", pieces: [45, 110], temps: 0.8, rdv: "Révision", thermique: true, note: "Essence / hybride essence" },
+    { id: "diagnostic", taux: "T3", nom: "Diagnostic électronique", pieces: [0, 0], temps: 0.75, rdv: "Diagnostic", note: "Lecture défauts + recherche de panne" }
   ];
   var RECOUVREMENTS = [
     { si: ["revision", "vidange"], deduit: "vidange", pieces: true, temps: 0.75, libelle: "Vidange déjà comprise dans la révision" },
@@ -1252,7 +1257,10 @@
   var MARQUES_PREMIUM = ["audi", "bmw", "mercedes", "mercedes-benz", "porsche", "land rover", "jaguar", "tesla", "volvo", "lexus", "mini"];
 
   document.getElementById("taux-horaire-affiche").textContent =
-    TAUX_HORAIRE_HT + " € HT / h (" + Math.round(TAUX_HORAIRE_HT * (1 + TAUX_TVA)) + " € TTC)";
+    ["T1", "T2", "T3"].map(function (code) {
+      return code + " " + LIBELLES_TAUX[code] + " : " + formatTaux(tauxHT(code)) + " € HT/h (" +
+        formatTaux(tauxHT(code) * (1 + TAUX_TVA)) + " € TTC/h)";
+    }).join(" · ");
 
   var operationsChoisies = {};
   var grilleOperations = document.getElementById("operations-grille");
@@ -1286,14 +1294,14 @@
       n ? "Calculer mon chiffrage (" + n + ")" : "Calculer mon chiffrage";
   }
   OPERATIONS.forEach(function (op) {
-    var desTTC = Math.round((op.pieces[0] + op.temps * TAUX_HORAIRE_HT) * (1 + TAUX_TVA) / 5) * 5;
+    var desTTC = Math.round((op.pieces[0] + op.temps * tauxHT(op.taux)) * (1 + TAUX_TVA) / 5) * 5;
     var bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "operation";
     bouton.setAttribute("aria-pressed", "false");
     bouton.innerHTML =
       '<span class="op-nom"></span>' +
-      '<span class="op-meta">' + heures(op.temps) + " de main-d’œuvre · dès " + desTTC + " € TTC" +
+      '<span class="op-meta">' + heures(op.temps) + " de main-d’œuvre " + op.taux + " · dès " + desTTC + " € TTC" +
       (op.note ? " · " + op.note : "") + "</span>" +
       '<span class="op-etat"><span class="op-case" aria-hidden="true"></span><span class="op-etat-texte">Ajouter</span></span>';
     bouton.querySelector(".op-nom").textContent = op.nom;
@@ -1383,7 +1391,7 @@
       if (motorisation === "Électrique" && op.id === "revision") fp *= 0.5;
       var pieces = [op.pieces[0] * fp, op.pieces[1] * fp];
       var temps = Math.round(op.temps * facteurTemps * 20) / 20;
-      return { op: op, pieces: pieces, temps: temps, mo: temps * TAUX_HORAIRE_HT };
+      return { op: op, pieces: pieces, temps: temps, taux: op.taux, mo: temps * tauxHT(op.taux) };
     });
     function ligneParId(id) {
       return lignes.filter(function (l) { return l.op.id === id; })[0];
@@ -1401,7 +1409,10 @@
         if (l) { piecesDed = l.pieces.slice(); tempsDed = Math.min(tempsDed, l.temps); }
         dejaDeduit[r.deduit] = true;
       }
-      deductions.push({ libelle: r.libelle, pieces: piecesDed, temps: tempsDed, mo: tempsDed * TAUX_HORAIRE_HT });
+      var codeTauxDed = r.deduit ? operationParId(r.deduit).taux
+        : (tauxHT(operationParId(r.si[0]).taux) <= tauxHT(operationParId(r.si[1]).taux)
+            ? operationParId(r.si[0]).taux : operationParId(r.si[1]).taux);
+      deductions.push({ libelle: r.libelle, pieces: piecesDed, temps: tempsDed, taux: codeTauxDed, mo: tempsDed * tauxHT(codeTauxDed) });
     });
 
     var piecesHT = [0, 0], tempsTotal = 0;
@@ -1413,7 +1424,20 @@
     });
     piecesHT = [Math.max(0, piecesHT[0]), Math.max(0, piecesHT[1])];
     tempsTotal = Math.max(0, Math.round(tempsTotal * 20) / 20);
-    var moHT = tempsTotal * TAUX_HORAIRE_HT;
+    var moParTaux = {};
+    lignes.forEach(function (l) {
+      if (!moParTaux[l.taux]) moParTaux[l.taux] = { temps: 0, mo: 0 };
+      moParTaux[l.taux].temps += l.temps; moParTaux[l.taux].mo += l.mo;
+    });
+    deductions.forEach(function (d) {
+      if (!moParTaux[d.taux]) moParTaux[d.taux] = { temps: 0, mo: 0 };
+      moParTaux[d.taux].temps -= d.temps; moParTaux[d.taux].mo -= d.mo;
+    });
+    var codesTauxUtilises = ["T1", "T2", "T3"].filter(function (code) {
+      return moParTaux[code] && moParTaux[code].temps > 0.001;
+    });
+    var moHT = 0;
+    codesTauxUtilises.forEach(function (code) { moHT += moParTaux[code].mo; });
     var totalHT = [piecesHT[0] + moHT, piecesHT[1] + moHT];
     var tva = [totalHT[0] * TAUX_TVA, totalHT[1] * TAUX_TVA];
     var totalTTC = [totalHT[0] + tva[0], totalHT[1] + tva[1]];
@@ -1434,7 +1458,7 @@
         '<div class="cl-tete"><span class="cl-nom"></span><span class="cl-total">' +
         fourchetteHT(l.pieces[0] + l.mo, l.pieces[1] + l.mo) + "</span></div>" +
         '<div class="cl-detail">Pièces ' + (l.pieces[1] ? fourchetteHT(l.pieces[0], l.pieces[1]) : "—") +
-        " · Main-d’œuvre " + heures(l.temps) + " × " + TAUX_HORAIRE_HT + " € HT/h = " + eurosHT(l.mo) + "</div>";
+        " · Main-d’œuvre " + heures(l.temps) + " " + l.taux + " × " + formatTaux(tauxHT(l.taux)) + " € HT/h = " + eurosHT(l.mo) + "</div>";
       li.querySelector(".cl-nom").textContent = l.op.nom;
       zoneLignes.appendChild(li);
     });
@@ -1450,10 +1474,17 @@
       zoneLignes.appendChild(li);
     });
 
+    var lignesMoHtml = codesTauxUtilises.map(function (code) {
+      return "<li><span class=\"cle\">Main-d’œuvre " + code + " (" + heures(moParTaux[code].temps) +
+        " × " + formatTaux(tauxHT(code)) + " € HT/h)</span><span class=\"val\">" + eurosHT(moParTaux[code].mo) + "</span></li>";
+    }).join("");
+    if (codesTauxUtilises.length > 1) {
+      lignesMoHtml += "<li><span class=\"cle\">Main-d’œuvre (total)</span><span class=\"val\">" + eurosHT(moHT) + "</span></li>";
+    }
     document.getElementById("devis-detail").innerHTML =
       (plaqueDevis ? "<li><span class=\"cle\">Plaque d’immatriculation</span><span class=\"val\">" + plaqueDevis + "</span></li>" : "") +
       "<li><span class=\"cle\">Pièces (total)</span><span class=\"val\">" + fourchetteHT(piecesHT[0], piecesHT[1]) + "</span></li>" +
-      "<li><span class=\"cle\">Main-d’œuvre (" + heures(tempsTotal) + " × " + TAUX_HORAIRE_HT + " € HT/h)</span><span class=\"val\">" + eurosHT(moHT) + "</span></li>" +
+      lignesMoHtml +
       "<li><span class=\"cle\">Total HT</span><span class=\"val\">" + fourchetteHT(totalHT[0], totalHT[1]) + "</span></li>" +
       "<li><span class=\"cle\">TVA (20 %)</span><span class=\"val\">" + fourchetteHT(tva[0], tva[1]).replace(" HT", "") + "</span></li>" +
       "<li class=\"total\"><span class=\"cle\">Total TTC estimé</span><span class=\"val\">" + fourchetteTTC(totalTTC[0], totalTTC[1]) + "</span></li>" +
@@ -1465,7 +1496,7 @@
 
     var texteLignes = lignes.map(function (l) {
       return "- " + l.op.nom + " : pièces " + (l.pieces[1] ? fourchetteHT(l.pieces[0], l.pieces[1]) : "—") +
-        ", main-d’œuvre " + heures(l.temps) + " × " + TAUX_HORAIRE_HT + " € HT/h = " + eurosHT(l.mo) +
+        ", main-d’œuvre " + heures(l.temps) + " " + l.taux + " × " + formatTaux(tauxHT(l.taux)) + " € HT/h = " + eurosHT(l.mo) +
         " → " + fourchetteHT(l.pieces[0] + l.mo, l.pieces[1] + l.mo);
     });
     deductions.forEach(function (d) {
@@ -1473,13 +1504,20 @@
         (d.pieces[1] ? ", pièces déjà comprises − " + fourchetteHT(d.pieces[0], d.pieces[1]) : "") +
         " → − " + fourchetteHT(d.pieces[0] + d.mo, d.pieces[1] + d.mo));
     });
+    var texteMo = codesTauxUtilises.map(function (code) {
+      return "Main-d’œuvre " + code + " : " + heures(moParTaux[code].temps) + " × " +
+        formatTaux(tauxHT(code)) + " € HT/h = " + eurosHT(moParTaux[code].mo);
+    }).join("\n");
+    if (codesTauxUtilises.length > 1) texteMo += "\nMain-d’œuvre (total) : " + eurosHT(moHT);
     var texte =
       "Chiffrage en ligne — Garage TDM 26 Allex (indicatif, à confirmer au garage après identification par plaque)\n" +
       "Véhicule : " + vehicule + (plaqueDevis ? " — plaque " + plaqueDevis : "") + "\n" +
-      "Taux horaire atelier : " + TAUX_HORAIRE_HT + " € HT/h (" + Math.round(TAUX_HORAIRE_HT * (1 + TAUX_TVA)) + " € TTC/h), TVA 20 %\n" +
+      "Taux horaires atelier : " + ["T1", "T2", "T3"].map(function (code) {
+        return code + " " + LIBELLES_TAUX[code] + " " + formatTaux(tauxHT(code)) + " € HT/h";
+      }).join(", ") + " (TVA 20 %)\n" +
       texteLignes.join("\n") + "\n" +
       "Pièces (total) : " + fourchetteHT(piecesHT[0], piecesHT[1]) + "\n" +
-      "Main-d’œuvre : " + heures(tempsTotal) + " × " + TAUX_HORAIRE_HT + " € HT/h = " + eurosHT(moHT) + "\n" +
+      texteMo + "\n" +
       "Total HT : " + fourchetteHT(totalHT[0], totalHT[1]) + "\n" +
       "TVA (20 %) : " + fourchetteHT(tva[0], tva[1]).replace(" HT", "") + "\n" +
       "TOTAL TTC ESTIMÉ : " + fourchetteTTC(totalTTC[0], totalTTC[1]);
