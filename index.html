@@ -742,9 +742,46 @@
   .horaires strong{color:#fff;white-space:nowrap}
   @media (max-width:820px){.contact-grille{grid-template-columns:1fr}}
 
+  /* ---------- Mentions légales ---------- */
+  #mentions-legales{scroll-margin-top:84px;background:linear-gradient(180deg,var(--noir),var(--noir-2) 14%,var(--noir-2) 88%,var(--noir))}
+  .mentions-grille{display:grid;grid-template-columns:1fr 1fr;gap:18px 44px}
+  .mentions-bloc{
+    background:var(--noir-3);border:1px solid var(--ligne);border-radius:var(--rayon);
+    padding:26px 24px;
+  }
+  .mentions-bloc.large{grid-column:1 / -1}
+  .mentions-bloc h3{
+    margin:0 0 12px;font-family:"Barlow Condensed",sans-serif;font-weight:600;
+    font-size:1.42rem;line-height:1.1;text-transform:uppercase;letter-spacing:.02em;
+  }
+  .mentions-bloc h3 span{color:var(--rouge-vif)}
+  .mentions-bloc p{margin:0 0 12px;color:var(--texte-2)}
+  .mentions-bloc p:last-child{margin-bottom:0}
+  .mentions-bloc strong{color:#fff}
+  .mentions-bloc a{color:var(--chrome-1);text-underline-offset:3px;overflow-wrap:anywhere}
+  .mentions-bloc a:hover{color:var(--rouge-vif)}
+  .mentions-identite{margin:0}
+  .mentions-identite div{
+    display:flex;justify-content:space-between;gap:18px;padding:9px 0;
+    border-bottom:1px solid var(--ligne);
+  }
+  .mentions-identite div:last-child{border-bottom:none;padding-bottom:0}
+  .mentions-identite dt{color:var(--texte-3);font-weight:600;flex:none}
+  .mentions-identite dd{margin:0;color:#fff;font-weight:600;text-align:right;overflow-wrap:anywhere}
+  .mentions-identite dd a{color:#fff}
+  @media (max-width:820px){.mentions-grille{grid-template-columns:1fr}}
+  @media (max-width:560px){
+    .mentions-bloc{padding:22px 18px}
+    .mentions-identite div{flex-direction:column;gap:2px}
+    .mentions-identite dd{text-align:left}
+  }
+
   footer{
     border-top:1px solid var(--ligne);padding:38px 0 46px;color:var(--texte-3);font-size:.96rem;
   }
+  .footer-legal{flex-basis:100%;overflow-wrap:anywhere}
+  .footer-legal a{color:var(--texte-2);font-weight:700;text-underline-offset:3px}
+  .footer-legal a:hover{color:var(--rouge-vif)}
   .footer-interieur{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;justify-content:space-between}
   .footer-marque{
     font-family:"Barlow Condensed",sans-serif;font-weight:700;font-style:italic;
@@ -838,8 +875,8 @@
         s’affiche immédiatement, ligne par ligne — pièces estimées et main-d’œuvre barémée —
         puis envoyez-le au garage ou prenez rendez-vous dans la foulée.
         Taux horaires atelier&nbsp;: <strong id="taux-horaire-affiche">T1 mécanique courante&nbsp;: 67,65&nbsp;€ HT/h · T2 mécanique complexe&nbsp;: 74,68&nbsp;€ HT/h · T3 diagnostic / électronique&nbsp;: 105&nbsp;€ HT/h</strong>.
-        Prix pièces indicatifs, établis à partir des tarifs publics Oscaro relevés le 17 décembre 2026
-        sur des véhicules courants (Peugeot 208, Renault Clio…), en marques équipementiers.</p>
+        Prix pièces indicatifs, estimés en fourchette sur des véhicules courants (Peugeot 208, Renault Clio…),
+        en marques équipementiers.</p>
       </div>
 
       <div class="parcours" id="parcours-devis">
@@ -1005,9 +1042,8 @@
                 <ul class="devis-detail" id="devis-detail"></ul>
                 <p class="devis-mention">
                   <strong>Devis indicatif</strong> — devis confirmé au garage après identification du véhicule
-                  par plaque d’immatriculation et contrôle. Prix pièces indicatifs, établis à partir des tarifs
-                  publics Oscaro relevés le 17 décembre 2026 et estimés en fourchette selon les références
-                  possibles&nbsp;; les temps sont des temps barémés indicatifs. Le tarif définitif dépend de la
+                  par plaque d’immatriculation et contrôle. Prix pièces indicatifs, estimés en fourchette selon
+                  les références possibles&nbsp;; les temps sont des temps barémés indicatifs. Le tarif définitif dépend de la
                   référence exacte des pièces et de l’état du véhicule.
                 </p>
                 <div class="devis-contact">
@@ -1358,6 +1394,65 @@
       </div>
     </div>
   </section>
+
+  <!-- ============ MENTIONS LÉGALES ============ -->
+  <section id="mentions-legales">
+    <div class="conteneur">
+      <div class="section-tete">
+        <p class="sur">Informations légales</p>
+        <h2>Mentions légales</h2>
+        <p>Éditeur du site, hébergement, propriété intellectuelle, données personnelles et conditions d’utilisation du devis en ligne du garage TDM 26 Allex.</p>
+      </div>
+      <div class="mentions-grille">
+        <article class="mentions-bloc">
+          <h3>Éditeur <span>du site</span></h3>
+          <dl class="mentions-identite">
+            <div><dt>Éditeur</dt><dd>TDM Allex Gossard</dd></div>
+            <div><dt>Garage</dt><dd>Garage TDM 26 Allex</dd></div>
+            <div><dt>Adresse</dt><dd>21 allée Charponnet, 26400 Allex</dd></div>
+            <div><dt>Téléphone</dt><dd><a href="tel:+33752042647">07 52 04 26 47</a></dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:tdm-26@26400.fr">tdm-26@26400.fr</a></dd></div>
+            <div><dt>SIRET</dt><dd>10796131000011</dd></div>
+            <div><dt>TVA intracommunautaire</dt><dd>FR69107961310</dd></div>
+            <div><dt>Directeur de la publication</dt><dd>Christophe Gossard</dd></div>
+          </dl>
+        </article>
+
+        <article class="mentions-bloc">
+          <h3>Hébergement <span>du site</span></h3>
+          <p>Ce site est hébergé par <strong>GitHub Pages (GitHub Inc.)</strong>.</p>
+          <p>Le nom de domaine <strong>garage-tdm26-allex.fr</strong> est enregistré auprès d’<strong>OVHcloud</strong>.</p>
+          <p>Pour toute question concernant le site ou son contenu, vous pouvez contacter l’éditeur au <a href="tel:+33752042647">07 52 04 26 47</a> ou par email à <a href="mailto:tdm-26@26400.fr">tdm-26@26400.fr</a>.</p>
+        </article>
+
+        <article class="mentions-bloc">
+          <h3>Propriété <span>intellectuelle</span></h3>
+          <p>L’ensemble des contenus de ce site (textes, photographies, visuels, logo, mise en page et éléments graphiques) est la propriété de TDM Allex Gossard ou de ses partenaires, sauf mention contraire. Ils sont protégés par le droit de la propriété intellectuelle.</p>
+          <p>Toute reproduction, représentation, adaptation ou exploitation, totale ou partielle, sans autorisation écrite préalable de l’éditeur est interdite. Les marques et références de pièces citées sur le site appartiennent à leurs détenteurs respectifs et sont mentionnées à titre d’information.</p>
+        </article>
+
+        <article class="mentions-bloc">
+          <h3>Cookies</h3>
+          <p>Ce site ne dépose pas de cookies de mesure d’audience ni de cookies publicitaires&nbsp;: aucun bandeau de consentement n’est donc nécessaire pour le consulter.</p>
+          <p>Les services tiers utilisés pour l’envoi des demandes de devis et de rendez-vous au garage et pour l’identification du véhicule à partir de la plaque d’immatriculation peuvent traiter les données techniques strictement nécessaires à leur fonctionnement.</p>
+        </article>
+
+        <article class="mentions-bloc large">
+          <h3>Données personnelles <span>et RGPD</span></h3>
+          <p>Le responsable du traitement des données personnelles collectées sur ce site est <strong>TDM Allex Gossard</strong>, 21 allée Charponnet, 26400 Allex — <a href="mailto:tdm-26@26400.fr">tdm-26@26400.fr</a> — <a href="tel:+33752042647">07 52 04 26 47</a>.</p>
+          <p>Lorsque vous envoyez une <strong>demande de devis en ligne</strong> ou une <strong>demande de rendez-vous</strong>, les informations que vous saisissez (nom, téléphone, véhicule, plaque d’immatriculation, kilométrage, prestations choisies et message éventuel) sont transmises au garage par email. Elles sont utilisées uniquement pour traiter votre demande, établir ou confirmer votre devis, vous recontacter et confirmer votre rendez-vous. La plaque d’immatriculation peut également être transmise au service d’identification du véhicule utilisé par le site, dans le seul but de pré-remplir la marque, le modèle, la motorisation et l’année de votre véhicule.</p>
+          <p>Ces données ne sont ni vendues, ni cédées à des tiers à des fins commerciales. Elles sont conservées le temps nécessaire au traitement de votre demande et à la relation client, puis supprimées ou archivées conformément aux obligations légales du garage.</p>
+          <p>Conformément au Règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés, vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition au traitement de vos données, ainsi que d’un droit à la portabilité. Pour exercer ces droits, écrivez à <a href="mailto:tdm-26@26400.fr">tdm-26@26400.fr</a> ou appelez le <a href="tel:+33752042647">07 52 04 26 47</a>. Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l’informatique et des libertés).</p>
+        </article>
+
+        <article class="mentions-bloc large">
+          <h3>Devis en ligne <span>indicatif</span></h3>
+          <p>Le devis calculé sur ce site, ainsi que le fichier PDF téléchargeable, sont <strong>indicatifs et non contractuels</strong>. Ils ne constituent ni une offre ferme, ni un engagement du garage sur le prix ou les délais.</p>
+          <p>Les prix des pièces sont estimés en fourchette à partir de tarifs publics et les temps de main-d’œuvre sont des temps barémés indicatifs. Le devis définitif est confirmé au garage après identification du véhicule par plaque d’immatriculation et contrôle de son état&nbsp;; il dépend de la référence exacte des pièces nécessaires. Aucun travail n’est engagé sans votre accord sur le devis confirmé. De même, un rendez-vous demandé en ligne n’est définitif qu’une fois confirmé par le garage.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -1365,6 +1460,7 @@
     <span class="footer-marque">TDM <span>26</span> ALLEX</span>
     <span>21 allée de Charponnet, 26400 Allex · <a href="tel:+33752042647">07 52 04 26 47</a> · Lun.-ven. 9 h-12 h / 14 h-18 h</span>
     <span>Merci de votre confiance.</span>
+    <span class="footer-legal">TDM Allex Gossard · SIRET 10796131000011 · TVA intracommunautaire FR69107961310 · <a href="#mentions-legales">Mentions légales</a></span>
   </div>
 </footer>
 
@@ -1921,13 +2017,13 @@
        indique son taux dans son champ "taux".
      OPERATIONS : pour chaque opération,
        pieces = fourchette estimée des pièces en € HT [mini, maxi],
-                établie à partir des prix publics Oscaro relevés le
-                17/12/2026 sur des véhicules courants (Peugeot 208,
-                Renault Clio…), marques équipementiers habituelles
-                (Purflux, MANN, Bosch, Valeo, Brembo, Gates, SKF,
-                Monroe, Sachs, Varta…), convertis en HT. La recharge
-                climatisation (gaz et consommables) et la géométrie
-                ne sont pas des pièces Oscaro : fourchettes atelier.
+                prix pièces indicatifs relevés le 17/12/2026 sur des
+                véhicules courants (Peugeot 208, Renault Clio…),
+                marques équipementiers habituelles (Purflux, MANN,
+                Bosch, Valeo, Brembo, Gates, SKF, Monroe, Sachs,
+                Varta…), convertis en HT. La recharge climatisation
+                (gaz et consommables) et la géométrie ne sont pas des
+                pièces : fourchettes atelier.
        temps  = temps de main-d'œuvre barémé indicatif, en heures
                 (0,75 = 45 min, 1,5 = 1 h 30, 4,5 = 4 h 30…).
      RECOUVREMENTS : déductions quand deux opérations partagent un
@@ -2415,7 +2511,7 @@
     if (codesTauxUtilises.length > 1) texteMo += "\nMain-d’œuvre (total) : " + eurosHT(moHT);
     var texte =
       "Devis en ligne — Garage TDM 26 Allex (indicatif, à confirmer au garage après identification par plaque)\n" +
-      "Prix pièces indicatifs, établis à partir des tarifs publics Oscaro relevés le 17/12/2026.\n" +
+      "Prix pièces indicatifs, estimés en fourchette selon la référence exacte des pièces.\n" +
       "Véhicule : " + vehicule + (plaqueDevis ? " — plaque " + plaqueDevis : "") + "\n" +
       "Taux horaires atelier : " + ["T1", "T2", "T3"].map(function (code) {
         return code + " " + LIBELLES_TAUX[code] + " " + formatTaux(tauxHT(code)) + " € HT/h";
@@ -2734,6 +2830,8 @@
       texte(L - M, H - 40, "Entretien • Réparation • Performance", 10.5, "F2", "#ff2a1f", "droite");
       texte(M, H - 62, "21 allée de Charponnet, 26400 Allex (Drôme)", 10.5, "F1", "#c3c8cf");
       texte(L - M, H - 62, "07 52 04 26 47 · Lun.–ven. 9 h-12 h / 14 h-18 h", 10.5, "F1", "#c3c8cf", "droite");
+      texte(M, H - 76, "TDM Allex Gossard · SIRET 10796131000011 · TVA intracommunautaire FR69107961310", 8.5, "F1", "#8d949e");
+      texte(L - M, H - 76, "tdm-26@26400.fr", 8.5, "F1", "#8d949e", "droite");
       y = H - 122;
     }
     function nouvellePageSiBesoin(hauteur) {
@@ -2819,8 +2917,8 @@
       9.5, "F1", "#55555f", LARGEUR, 13) + 11;
     var mention =
       "Devis indicatif — devis confirmé au garage après identification du véhicule par plaque " +
-      "d’immatriculation et contrôle. Prix pièces indicatifs, établis à partir des tarifs publics " +
-      "Oscaro relevés le 17 décembre 2026 et estimés en fourchette selon les références possibles ; " +
+      "d’immatriculation et contrôle. Prix pièces indicatifs, estimés en fourchette selon les " +
+      "références possibles ; " +
       "les temps sont des temps barémés indicatifs. Le tarif définitif dépend de la référence " +
       "exacte des pièces et de l’état du véhicule. Pour confirmer ce devis ou prendre rendez-vous : " +
       "07 52 04 26 47.";
@@ -2831,6 +2929,65 @@
     mentionLignes.forEach(function (ligne, i) {
       texte(M + 14, y - 6 - i * 13, ligne, 9.5, "F1", "#5a4a14");
     });
+    y -= hauteurMention + 22;
+
+    // Mentions légales du devis (identité, hébergement, propriété
+    // intellectuelle, données personnelles/RGPD, cookies, devis indicatif).
+    function titreLegal(titre) {
+      nouvellePageSiBesoin(62);
+      texte(M, y, titre, 10.5, "F2", "#141419");
+      y -= 14;
+    }
+    function paragrapheLegal(contenu) {
+      pdfDecouper(contenu, 9, false, LARGEUR).forEach(function (ligne) {
+        nouvellePageSiBesoin(16);
+        texte(M, y, ligne, 9, "F1", "#3c3c44");
+        y -= 12.5;
+      });
+      y -= 7;
+    }
+    nouvellePageSiBesoin(48);
+    texte(M, y, "MENTIONS LÉGALES", 13, "F2", "#141419");
+    y -= 10; rect(M, y, 48, 3, "#e10600"); y -= 24;
+    titreLegal("Éditeur");
+    paragrapheLegal(
+      "TDM Allex Gossard — Garage TDM 26 Allex, 21 allée Charponnet, 26400 Allex. " +
+      "Téléphone : 07 52 04 26 47. Email : tdm-26@26400.fr. SIRET : 10796131000011. " +
+      "TVA intracommunautaire : FR69107961310. Directeur de la publication : Christophe Gossard.");
+    titreLegal("Hébergement");
+    paragrapheLegal(
+      "Site hébergé par GitHub Pages (GitHub Inc.). Nom de domaine garage-tdm26-allex.fr " +
+      "enregistré auprès d’OVHcloud.");
+    titreLegal("Propriété intellectuelle");
+    paragrapheLegal(
+      "Les contenus du site et de ce devis (textes, photographies, visuels, logo et mise en page) " +
+      "sont la propriété de TDM Allex Gossard ou de ses partenaires. Toute reproduction ou " +
+      "exploitation sans autorisation écrite préalable est interdite. Les marques citées " +
+      "appartiennent à leurs détenteurs respectifs.");
+    titreLegal("Données personnelles et RGPD");
+    paragrapheLegal(
+      "Les informations transmises lors d’une demande de devis ou de rendez-vous (nom, téléphone, " +
+      "véhicule, plaque d’immatriculation, kilométrage, prestations et message éventuel) sont " +
+      "utilisées uniquement pour traiter la demande, établir ou confirmer le devis, recontacter " +
+      "le client et confirmer le rendez-vous. La plaque peut être transmise au service " +
+      "d’identification du véhicule du site pour pré-remplir ses caractéristiques. Ces données " +
+      "ne sont ni vendues ni cédées à des fins commerciales et sont conservées le temps " +
+      "nécessaire au traitement de la demande et à la relation client. Conformément au RGPD, " +
+      "vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation, " +
+      "d’opposition et de portabilité : écrivez à tdm-26@26400.fr. Vous pouvez également " +
+      "adresser une réclamation à la CNIL.");
+    titreLegal("Cookies");
+    paragrapheLegal(
+      "Le site ne dépose pas de cookies de mesure d’audience ni de cookies publicitaires. " +
+      "Les services tiers utilisés pour l’envoi des demandes et l’identification du véhicule " +
+      "peuvent traiter les données techniques strictement nécessaires à leur fonctionnement.");
+    titreLegal("Devis indicatif non contractuel");
+    paragrapheLegal(
+      "Ce devis est indicatif et non contractuel : il ne constitue ni une offre ferme ni un " +
+      "engagement du garage sur le prix ou les délais. Le devis définitif est confirmé au garage " +
+      "après identification du véhicule par plaque d’immatriculation et contrôle de son état, " +
+      "selon la référence exacte des pièces nécessaires. Aucun travail n’est engagé sans " +
+      "l’accord du client sur le devis confirmé.");
 
     // Pieds de page
     pages.forEach(function (pageOps, i) {
@@ -3003,7 +3160,7 @@
 
   /* ---------------- Base filtres par véhicule ---------------- */
   // Références relevées le 17/12/2026 dans les catalogues Purflux / MANN-FILTER
-  // et les fiches véhicule Oscaro / Autodoc, pour la motorisation précise de chaque fiche.
+  // et les fiches véhicule des catalogues équipementiers, pour la motorisation précise de chaque fiche.
   // À confirmer par plaque d'immatriculation avant commande (variantes signalées en note).
   var FILTRES_DB = [
   {
