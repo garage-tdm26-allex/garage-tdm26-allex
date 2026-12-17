@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="description" content="Garage TDM 26 Allex — Garage automobile, réparation &amp; entretien à Allex, dans la Drôme. Entretien • Réparation • Performance." />
+<meta name="description" content="Garage TDM 26 Allex — Garage automobile, réparation &amp; entretien à Allex, dans la Drôme. Devis en ligne, rendez-vous et filtres huile, air, carburant et habitacle par véhicule." />
 <link rel="icon" href="data:," />
 <title>Garage TDM 26 Allex — Entretien, Réparation, Performance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -263,6 +263,86 @@
   .plaque-etat.ok{color:#7ee2ae}
   .plaque-etat.attention{color:#ffcf7d}
 
+
+  /* ---------- Base filtres ---------- */
+  .filtres{background:linear-gradient(180deg,var(--noir),var(--noir-2) 14%,var(--noir-2) 86%,var(--noir))}
+  .filtres-outils{
+    background:var(--noir-3);border:1px solid var(--ligne);border-radius:18px;
+    padding:26px;box-shadow:var(--ombre);margin-bottom:18px;
+  }
+  .filtres-recherche{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px}
+  .filtres-recherche .champ{margin-bottom:0}
+  .filtres-types{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+  .filtres-types .libelle{
+    font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:.14em;
+    text-transform:uppercase;font-size:.95rem;color:var(--chrome-2);margin-right:4px;
+  }
+  .type-chip{
+    display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:9px 18px;
+    border-radius:999px;border:1px solid #3a3a45;background:#0e0e12;color:var(--texte);
+    font:inherit;font-weight:600;cursor:pointer;
+  }
+  .type-chip svg{color:var(--rouge-vif)}
+  .type-chip:hover{border-color:var(--chrome-3)}
+  .type-chip[aria-pressed="true"]{
+    background:linear-gradient(180deg,var(--rouge-vif),var(--rouge-sombre));
+    border-color:var(--rouge);color:#fff;
+  }
+  .type-chip[aria-pressed="true"] svg{color:#fff}
+  .type-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .filtres-compteur{color:var(--texte-2);margin:0 0 16px;font-weight:600}
+  .filtres-compteur strong{color:#fff}
+  .grille-filtres{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .vehicule-filtres{
+    background:linear-gradient(165deg,#1b1b22,#101014);border:1px solid var(--ligne);
+    border-radius:16px;padding:24px;display:flex;flex-direction:column;
+  }
+  .vehicule-filtres h3{
+    margin:0;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-style:italic;
+    font-size:1.65rem;line-height:1.05;text-transform:uppercase;
+  }
+  .vehicule-filtres h3 span{color:var(--rouge-vif)}
+  .vehicule-meta{margin:5px 0 16px;color:var(--texte-2);font-weight:600;font-size:.98rem}
+  .liste-filtres{margin:0;padding:0;list-style:none;border-top:1px solid var(--ligne)}
+  .ligne-filtre{
+    display:grid;grid-template-columns:44px 1fr;gap:14px;padding:13px 2px;
+    border-bottom:1px solid var(--ligne);align-items:start;
+  }
+  .ligne-filtre .pastille{
+    width:44px;height:44px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(160deg,#26262e,#141419);border:1px solid #383843;color:var(--rouge-vif);
+  }
+  .ligne-filtre .nom{
+    font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:.16em;
+    text-transform:uppercase;font-size:.88rem;color:var(--chrome-2);
+  }
+  .ligne-filtre .ref{
+    font-family:ui-monospace,"SF Mono",Consolas,monospace;font-weight:700;
+    font-size:1.13rem;color:#fff;letter-spacing:.01em;overflow-wrap:anywhere;
+  }
+  .ligne-filtre .equiv{color:var(--texte-2);font-size:.93rem}
+  .ligne-filtre .note{color:#ffcf7d;font-size:.92rem;margin-top:2px}
+  .ligne-filtre.sans-filtre .ref{color:var(--texte-2);font-family:inherit;font-size:1.02rem}
+  .vehicule-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .vehicule-actions .btn{flex:1 1 190px;padding:11px 16px;font-size:1rem}
+  .filtres-vide{
+    border:1px dashed #3a3a45;border-radius:16px;padding:34px 26px;text-align:center;
+    color:var(--texte-2);font-size:1.05rem;
+  }
+  .filtres-vide strong{color:#fff}
+  .filtres-vide .btn{margin-top:18px}
+  .filtres-plus{display:flex;justify-content:center;margin-top:22px}
+  .filtres-mention{
+    margin:22px 0 0;padding:15px 18px;border-radius:12px;font-size:.98rem;
+    background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.45);color:#ffe1a8;
+  }
+  .filtres-mention strong{color:#fff}
+  @media (max-width:900px){
+    .grille-filtres{grid-template-columns:1fr}
+    .filtres-recherche{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){.filtres-outils{padding:20px}.vehicule-filtres{padding:20px}}
+
   /* ---------- Pourquoi nous ---------- */
   .pourquoi-grille{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:start}
   .arguments{margin:0;padding:0;list-style:none;display:grid;gap:0}
@@ -475,6 +555,7 @@
       <a href="#accueil">Accueil</a>
       <a href="#services">Services</a>
       <a href="#devis">Devis en ligne</a>
+      <a href="#filtres">Filtres</a>
       <a href="#pourquoi-nous">Pourquoi nous</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -615,6 +696,70 @@
           <p class="devis-incompatible" id="devis-incompatible" role="status"></p>
         </div>
       </div>
+    </div>
+  </section>
+
+
+  <!-- ============ FILTRES PAR VÉHICULE ============ -->
+  <section class="filtres" id="filtres">
+    <div class="conteneur">
+      <div class="section-tete">
+        <p class="sur">Pièces de filtration</p>
+        <h2>Trouvez les filtres de votre véhicule</h2>
+        <p>Filtre à huile, filtre à air, filtre à carburant et filtre d’habitacle&nbsp;: choisissez votre marque et votre modèle, ou tapez une référence. Les références Purflux sont données en premier, avec leurs équivalences MANN, Bosch ou Valeo quand elles existent.</p>
+      </div>
+
+      <div class="filtres-outils">
+        <div class="filtres-recherche">
+          <div class="champ">
+            <label for="filtres-recherche">Rechercher</label>
+            <input type="text" id="filtres-recherche" placeholder="Ex. Clio, PureTech, LS923, AHC405…" autocomplete="off" />
+          </div>
+          <div class="champ">
+            <label for="filtres-marque">Marque</label>
+            <select id="filtres-marque"><option value="">Toutes les marques</option></select>
+          </div>
+          <div class="champ">
+            <label for="filtres-modele">Modèle</label>
+            <select id="filtres-modele"><option value="">Tous les modèles</option></select>
+          </div>
+        </div>
+        <div class="filtres-types" role="group" aria-label="Type de filtre">
+          <span class="libelle">Je cherche&nbsp;:</span>
+          <button type="button" class="type-chip" data-type="tous" aria-pressed="true">Les 4 filtres</button>
+          <button type="button" class="type-chip" data-type="huile" aria-pressed="false">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11Z"/></svg>
+            Huile</button>
+          <button type="button" class="type-chip" data-type="air" aria-pressed="false">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h13a3 3 0 1 1-3 3M4 16h6"/></svg>
+            Air moteur</button>
+          <button type="button" class="type-chip" data-type="carburant" aria-pressed="false">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 9l3 3v5a2 2 0 0 0 4 0V9.5L19 6"/><path d="M8 7h4v4H8z"/></svg>
+            Carburant</button>
+          <button type="button" class="type-chip" data-type="habitacle" aria-pressed="false">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><path d="M12 9.6c-.6-3 .8-5.6 3.4-6.6.8 2.8-.6 5.8-3.4 6.6ZM14.1 13.2c2.9.9 4.4 3.3 4.2 6-2.8.2-5-1.8-4.2-6ZM9.9 13.2c-2.3 2-5.2 2.3-7.6 1 1.9-2.1 5-2.6 7.6-1Z"/></svg>
+            Habitacle</button>
+        </div>
+      </div>
+
+      <p class="filtres-compteur" id="filtres-compteur" aria-live="polite"></p>
+      <div class="grille-filtres" id="grille-filtres"></div>
+      <div class="filtres-vide" id="filtres-vide" style="display:none">
+        <strong>Votre véhicule n’est pas encore dans la base&nbsp;?</strong><br />
+        La base grandit au fil des demandes. Appelez le garage avec votre plaque d’immatriculation&nbsp;:
+        nous identifierons les bons filtres pour votre motorisation exacte.
+        <br /><a class="btn btn-rouge" href="tel:+33752042647">07 52 04 26 47</a>
+      </div>
+      <div class="filtres-plus">
+        <button type="button" class="btn btn-contour" id="btn-filtres-plus">Voir tous les véhicules de la base</button>
+      </div>
+      <p class="filtres-mention">
+        <strong>Références indicatives, à confirmer avant commande ou pose.</strong>
+        Elles valent pour la motorisation précise indiquée sur chaque fiche. Selon l’année de fabrication,
+        la norme ou le montage d’origine, une variante peut exister (elle est signalée quand elle est connue)&nbsp;:
+        le garage confirme toujours la bonne référence avec votre <strong>plaque d’immatriculation</strong> ou votre numéro VIN.
+        Habitacle&nbsp;: la référence en <strong>AHC / CUK</strong> est la version charbon actif (odeurs et polluants), en <strong>AH / CU</strong> la version pollen standard.
+      </p>
     </div>
   </section>
 
@@ -1083,6 +1228,821 @@
     document.getElementById("message").value = dernierDevis.texte;
     document.getElementById("rendez-vous").scrollIntoView({ behavior: "smooth" });
   });
+
+
+  /* ---------------- Base filtres par véhicule ---------------- */
+  // Références relevées le 17/12/2026 dans les catalogues Purflux / MANN-FILTER
+  // et les fiches véhicule Oscaro / Autodoc, pour la motorisation précise de chaque fiche.
+  // À confirmer par plaque d'immatriculation avant commande (variantes signalées en note).
+  var FILTRES_DB = [
+  {
+    "marque": "Peugeot",
+    "modele": "208 II",
+    "annees": "2019 →",
+    "moteur": "1.2 PureTech 100 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux LS923 (vissé)",
+      "MANN W 7058 · Bosch F 026 407 396",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A1786",
+      "Bosch F 026 400 517 · Valeo 585481",
+      "La 75 ch atmosphérique a un autre filtre à air (A1334).",
+      ""
+    ],
+    "carburant": [
+      "MANN WK 6031 (externe)",
+      "Bosch 0 450 902 161 · Valeo 587001",
+      "Uniquement sur les versions à filtre carburant externe : à confirmer par plaque.",
+      "confirmer"
+    ],
+    "habitacle": [
+      "Purflux AH725-2 / AHC725-2 charbon",
+      "MANN CU / CUK 26 025-2 · jeu de 2",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Peugeot",
+    "modele": "308 II",
+    "annees": "2017 – 2021",
+    "moteur": "1.5 BlueHDi 130 ch",
+    "carb": "Diesel",
+    "huile": [
+      "Purflux L1125 (cartouche)",
+      "MANN HU 7032 z",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A3005",
+      "MANN C 24 036",
+      "",
+      ""
+    ],
+    "carburant": [
+      "Purflux C875 (cartouche)",
+      "MANN PU 10 028 z · Bosch F 026 402 359 · Valeo 514087",
+      "",
+      ""
+    ],
+    "habitacle": [
+      "Purflux AH425-2 / AHC425-2 charbon",
+      "MANN CU / CUK 26 014-2 · jeu de 2",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Peugeot",
+    "modele": "2008 II",
+    "annees": "2019 →",
+    "moteur": "1.2 PureTech 100 / 130 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux LS923 (vissé)",
+      "MANN W 7058",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A1786",
+      "",
+      "",
+      ""
+    ],
+    "carburant": [
+      "MANN WK 6031 (externe)",
+      "Bosch 0 450 902 161 · Valeo 587001",
+      "Versions à filtre carburant externe uniquement.",
+      "confirmer"
+    ],
+    "habitacle": [
+      "Purflux AH725-2 / AHC725-2 charbon",
+      "MANN CU / CUK 26 025-2 · jeu de 2",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Peugeot",
+    "modele": "3008 II",
+    "annees": "2016 – 2024",
+    "moteur": "1.5 BlueHDi 130 ch",
+    "carb": "Diesel",
+    "huile": [
+      "Purflux L1125 (cartouche)",
+      "MANN HU 7032 z",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A3005",
+      "MANN C 24 036",
+      "",
+      ""
+    ],
+    "carburant": [
+      "Purflux C875 (cartouche)",
+      "MANN PU 10 028 z · Bosch F 026 402 359",
+      "",
+      ""
+    ],
+    "habitacle": [
+      "Purflux AH261-2 / AHC261-2 charbon",
+      "MANN CU / CUK 29 003-2 · jeu de 2",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Renault",
+    "modele": "Clio V",
+    "annees": "2019 →",
+    "moteur": "1.0 TCe 90 / 100 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux L441 (cartouche)",
+      "MANN HU 10 002 z · Bosch F 026 407 231 · Valeo 586615",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A3010, puis A3177 dès 10/2021",
+      "MANN C 24 057, puis C 21 110",
+      "Deux montages selon la date de fabrication.",
+      "confirmer"
+    ],
+    "carburant": [
+      "Pas de filtre carburant séparé",
+      "",
+      "Filtre intégré, non remplacé en entretien courant.",
+      "aucun"
+    ],
+    "habitacle": [
+      "Purflux AH405 / AHC405 charbon",
+      "MANN CU / CUK 22 011",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Renault",
+    "modele": "Captur II",
+    "annees": "2020 →",
+    "moteur": "1.0 TCe 90 / 100 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux L441 (cartouche)",
+      "Bosch F 026 407 231 · Valeo 586615",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A3010",
+      "MANN C 24 057 · Bosch F 026 400 625",
+      "Modèles récents : variante possible, à confirmer par plaque.",
+      "confirmer"
+    ],
+    "carburant": [
+      "Pas de filtre carburant séparé",
+      "",
+      "Filtre intégré, non remplacé en entretien courant.",
+      "aucun"
+    ],
+    "habitacle": [
+      "Purflux AH405 / AHC405 charbon",
+      "MANN CU / CUK 22 011",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Renault",
+    "modele": "Mégane IV",
+    "annees": "2016 →",
+    "moteur": "1.5 Blue dCi 115 ch",
+    "carb": "Diesel",
+    "huile": [
+      "Purflux L1089 (cartouche)",
+      "Bosch F 026 407 088 · Valeo 586144",
+      "1.5 dCi 90/110 ch (avant Blue dCi) : filtre vissé Purflux LS946.",
+      "confirmer"
+    ],
+    "air": [
+      "Purflux A1785",
+      "MANN C 22 014",
+      "",
+      ""
+    ],
+    "carburant": [
+      "Purflux CS618",
+      "Bosch F 026 402 247 · Valeo 587950",
+      "",
+      ""
+    ],
+    "habitacle": [
+      "MANN CU 25 003 / CUK 25 003 charbon",
+      "Bosch 1 987 435 562 · Valeo 715820",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Dacia",
+    "modele": "Sandero III",
+    "annees": "2021 →",
+    "moteur": "1.0 TCe 90 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux L441 (cartouche)",
+      "Bosch F 026 407 231 · Valeo 586615",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A3177",
+      "MANN C 21 110 · Bosch F 026 400 756",
+      "À confirmer par plaque selon la version.",
+      "confirmer"
+    ],
+    "carburant": [
+      "Pas de filtre carburant séparé",
+      "",
+      "Filtre intégré, non remplacé en entretien courant.",
+      "aucun"
+    ],
+    "habitacle": [
+      "Purflux AH405 / AHC405 charbon",
+      "MANN CU / CUK 22 011",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Dacia",
+    "modele": "Duster II",
+    "annees": "2018 →",
+    "moteur": "1.5 Blue dCi 115 ch",
+    "carb": "Diesel",
+    "huile": [
+      "Purflux L1089 (cartouche)",
+      "MANN HU 618 y · Bosch F 026 407 088 · Valeo 586144",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A1569",
+      "MANN C 27 030 · Bosch F 026 400 343",
+      "Versions plus anciennes : Purflux A1471.",
+      "confirmer"
+    ],
+    "carburant": [
+      "Plusieurs montages : C826, FCS772A ou FCS921",
+      "MANN PU 9011 Z KIT / WK 8039 / WK 12 008",
+      "Le bon montage dépend de votre véhicule : plaque obligatoire.",
+      "confirmer"
+    ],
+    "habitacle": [
+      "Purflux AH405 / AHC405 charbon",
+      "MANN CU / CUK 22 011 · Bosch 1 987 435 031",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Citroën",
+    "modele": "C3 III",
+    "annees": "2016 →",
+    "moteur": "1.2 PureTech 83 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux LS923 (vissé)",
+      "MANN W 7058",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A1334",
+      "MANN C 24 026",
+      "",
+      ""
+    ],
+    "carburant": [
+      "Bosch 0 450 902 161 (externe)",
+      "Purflux EP202 (dans le kit KIT2)",
+      "",
+      ""
+    ],
+    "habitacle": [
+      "Purflux AH245-2 / AHC245-2 charbon",
+      "MANN CU 21 000-2 · jeu de 2",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Citroën",
+    "modele": "C4 III / C4 X",
+    "annees": "2020 →",
+    "moteur": "1.5 BlueHDi 130 ch",
+    "carb": "Diesel",
+    "huile": [
+      "Purflux L1125 (cartouche)",
+      "MANN HU 7032 z",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A3005",
+      "MANN C 24 036 · Bosch F 026 400 613",
+      "",
+      ""
+    ],
+    "carburant": [
+      "Purflux C875 (cartouche)",
+      "MANN PU 10 028 z · Bosch F 026 402 359",
+      "",
+      ""
+    ],
+    "habitacle": [
+      "Purflux AH725-2 / AHC725-2 charbon",
+      "MANN CU / CUK 26 025-2 · jeu de 2",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Volkswagen",
+    "modele": "Golf VII",
+    "annees": "2013 – 2020",
+    "moteur": "1.6 TDI 110 / 115 ch",
+    "carb": "Diesel",
+    "huile": [
+      "Purflux L991 (cartouche)",
+      "Bosch F 026 407 157 · Valeo 586617",
+      "",
+      ""
+    ],
+    "air": [
+      "MANN C 30 005",
+      "",
+      "",
+      ""
+    ],
+    "carburant": [
+      "Purflux C813 (cartouche)",
+      "Bosch 1 457 070 014 · Valeo 587095",
+      "Équivalent MANN PU 8014 ou PU 8028 selon montage.",
+      "confirmer"
+    ],
+    "habitacle": [
+      "Purflux AH392 / AHC392 charbon",
+      "MANN CU / CUK 26 009",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Volkswagen",
+    "modele": "Polo VI",
+    "annees": "2017 →",
+    "moteur": "1.0 TSI 95 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux LS969 (vissé)",
+      "MANN W 712/95 · Bosch F 026 407 143",
+      "",
+      ""
+    ],
+    "air": [
+      "MANN C 22 035, puis C 28 043 dès 10/2020",
+      "Purflux A1816, puis A1998",
+      "Deux montages selon la date de fabrication.",
+      "confirmer"
+    ],
+    "carburant": [
+      "Pas de filtre carburant séparé",
+      "",
+      "Sur cette version ; les versions récentes peuvent différer.",
+      "aucun"
+    ],
+    "habitacle": [
+      "MANN CU 26 021 / CUK 26 021 charbon",
+      "Purflux AHC730 (charbon) · Bosch 1 987 435 596",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Toyota",
+    "modele": "Yaris IV",
+    "annees": "2020 →",
+    "moteur": "1.5 Hybride 116 ch",
+    "carb": "Hybride essence",
+    "huile": [
+      "Purflux LS1156 (vissé)",
+      "MANN W 6031 · Bosch F 026 407 364",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A3054",
+      "MANN C 18 021 · Bosch F 026 400 696",
+      "",
+      ""
+    ],
+    "carburant": [
+      "À confirmer au garage",
+      "",
+      "Aucun filtre carburant séparé identifié pour cette version.",
+      "confirmer"
+    ],
+    "habitacle": [
+      "Purflux AH484 / AHC484 charbon",
+      "MANN CU / CUK 22 032",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Ford",
+    "modele": "Fiesta VII",
+    "annees": "2017 →",
+    "moteur": "1.0 EcoBoost 100 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux LS357 (vissé)",
+      "MANN W 7015 · Bosch F 026 407 225 · Valeo 586083",
+      "",
+      ""
+    ],
+    "air": [
+      "MANN C 22 031, puis C 26 040 dès 11/2019",
+      "Bosch F 026 400 592, puis F 026 400 724",
+      "Deux montages selon la date de fabrication.",
+      "confirmer"
+    ],
+    "carburant": [
+      "Pas de filtre carburant séparé",
+      "",
+      "Filtre intégré, non remplacé en entretien courant.",
+      "aucun"
+    ],
+    "habitacle": [
+      "MANN CU 2436 / CUK 2436 charbon",
+      "Purflux AHC282 (charbon) · Valeo 715660",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Opel",
+    "modele": "Corsa F",
+    "annees": "2019 →",
+    "moteur": "1.2 75 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux LS923 (vissé)",
+      "",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A1334",
+      "MANN C 24 026 · Bosch F 026 400 376 · Valeo 585418",
+      "Versions turbo 100/130 ch : autre filtre (A1786).",
+      ""
+    ],
+    "carburant": [
+      "Bosch 0 450 902 161 (externe)",
+      "",
+      "",
+      ""
+    ],
+    "habitacle": [
+      "Purflux AH725-2 / AHC725-2 charbon",
+      "MANN CU / CUK 26 025-2 · jeu de 2",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Fiat",
+    "modele": "500",
+    "annees": "2012 →",
+    "moteur": "1.2 69 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux LS910 (vissé)",
+      "MANN W 610/3 · Bosch 0 986 452 041",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A1221",
+      "Valeo 585181 · Bosch F 026 400 036",
+      "",
+      ""
+    ],
+    "carburant": [
+      "Pas de filtre carburant séparé",
+      "",
+      "Filtre intégré, non remplacé en entretien courant.",
+      "aucun"
+    ],
+    "habitacle": [
+      "Purflux AH371 / AHC371 charbon",
+      "MANN CU / CUK 20 006",
+      "Avant 05/2012 : MANN CU 2026 / Purflux AH233.",
+      "confirmer"
+    ]
+  },
+  {
+    "marque": "Nissan",
+    "modele": "Qashqai II",
+    "annees": "2017 – 2021",
+    "moteur": "1.5 dCi 115 ch",
+    "carb": "Diesel",
+    "huile": [
+      "Purflux L1089 (cartouche)",
+      "Bosch F 026 407 088",
+      "110 ch avant Blue dCi : filtre vissé MANN W 7032.",
+      "confirmer"
+    ],
+    "air": [
+      "Purflux A3020 (Euro 6)",
+      "MANN C 18 037 · Bosch F 026 400 727",
+      "Euro 5 / avant 12/2018 : MANN C 25 040.",
+      "confirmer"
+    ],
+    "carburant": [
+      "Purflux FCS971",
+      "MANN WK 9079 z · Bosch F 026 402 289",
+      "Autres montages possibles selon l’équipement d’origine.",
+      "confirmer"
+    ],
+    "habitacle": [
+      "MANN CU 25 003 / CUK 25 003 charbon",
+      "Bosch 1 987 435 562 · Valeo 715820",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Hyundai",
+    "modele": "i20 III",
+    "annees": "2020 →",
+    "moteur": "1.0 T-GDi 100 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux LS301 (vissé)",
+      "Bosch F 026 407 142 · Valeo 586022",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A1796",
+      "MANN C 25 002",
+      "",
+      ""
+    ],
+    "carburant": [
+      "À confirmer au garage",
+      "",
+      "Aucun filtre carburant séparé identifié pour cette version.",
+      "confirmer"
+    ],
+    "habitacle": [
+      "Purflux AH360 / AHC360 charbon",
+      "MANN CU / CUK 24 013 · Valeo 715816",
+      "",
+      ""
+    ]
+  },
+  {
+    "marque": "Kia",
+    "modele": "Picanto III",
+    "annees": "2020 →",
+    "moteur": "1.0 DPI 67 ch",
+    "carb": "Essence",
+    "huile": [
+      "Purflux LS301 (vissé)",
+      "MANN W 7023 · Bosch F 026 407 142 · Valeo 586022",
+      "",
+      ""
+    ],
+    "air": [
+      "Purflux A3008",
+      "MANN C 27 104 · Bosch F 026 400 931",
+      "",
+      ""
+    ],
+    "carburant": [
+      "Boîtier complet, à confirmer au garage",
+      "",
+      "Filtre longue durée intégré au boîtier, selon équipement.",
+      "confirmer"
+    ],
+    "habitacle": [
+      "Purflux AH744",
+      "MANN CU 18 009 · Bosch 1 987 435 134",
+      "",
+      ""
+    ]
+  }
+];
+  var TYPES_FILTRES = [
+    { id: "huile", nom: "Filtre à huile", icone: '<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11Z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>' },
+    { id: "air", nom: "Filtre à air moteur", icone: '<path d="M3 8h9a3 3 0 1 0-3-3M2 12h13a3 3 0 1 1-3 3M4 16h6"/>' },
+    { id: "carburant", nom: "Filtre à carburant", icone: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 9l3 3v5a2 2 0 0 0 4 0V9.5L19 6"/><path d="M8 7h4v4H8z"/>' },
+    { id: "habitacle", nom: "Filtre d’habitacle", icone: '<circle cx="12" cy="12" r="2.4"/><path d="M12 9.6c-.6-3 .8-5.6 3.4-6.6.8 2.8-.6 5.8-3.4 6.6ZM14.1 13.2c2.9.9 4.4 3.3 4.2 6-2.8.2-5-1.8-4.2-6ZM9.9 13.2c-2.3 2-5.2 2.3-7.6 1 1.9-2.1 5-2.6 7.6-1Z"/>' }
+  ];
+
+  var grilleFiltres = document.getElementById("grille-filtres");
+  var compteurFiltres = document.getElementById("filtres-compteur");
+  var videFiltres = document.getElementById("filtres-vide");
+  var btnFiltresPlus = document.getElementById("btn-filtres-plus");
+  var champRechercheFiltres = document.getElementById("filtres-recherche");
+  var selectMarqueFiltres = document.getElementById("filtres-marque");
+  var selectModeleFiltres = document.getElementById("filtres-modele");
+  var typeFiltreChoisi = "tous";
+  var tousFiltresAffiches = false;
+  var LIMITE_FILTRES = 8;
+
+  function sansAccents(t) {
+    return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  function texteVehicule(v) {
+    var morceaux = [v.marque, v.modele, v.annees, v.moteur, v.carb];
+    TYPES_FILTRES.forEach(function (t) { morceaux.push(v[t.id].join(" ")); });
+    return sansAccents(morceaux.join(" "));
+  }
+
+  // Marques puis modèles (en cascade)
+  var marquesFiltres = [];
+  FILTRES_DB.forEach(function (v) {
+    if (marquesFiltres.indexOf(v.marque) === -1) marquesFiltres.push(v.marque);
+  });
+  marquesFiltres.sort().forEach(function (m) {
+    var o = document.createElement("option"); o.value = m; o.textContent = m;
+    selectMarqueFiltres.appendChild(o);
+  });
+  function majModelesFiltres() {
+    var marque = selectMarqueFiltres.value;
+    var avant = selectModeleFiltres.value;
+    selectModeleFiltres.innerHTML = '<option value="">Tous les modèles</option>';
+    FILTRES_DB.forEach(function (v) {
+      if (marque && v.marque !== marque) return;
+      var o = document.createElement("option");
+      o.value = v.marque + "|" + v.modele;
+      o.textContent = marque ? v.modele : v.marque + " " + v.modele;
+      selectModeleFiltres.appendChild(o);
+    });
+    selectModeleFiltres.value = avant;
+    if (selectModeleFiltres.selectedIndex === -1) selectModeleFiltres.value = "";
+  }
+
+  function ligneFiltre(v, t) {
+    var f = v[t.id];
+    var li = document.createElement("li");
+    li.className = "ligne-filtre" + (f[3] === "aucun" ? " sans-filtre" : "");
+    var pastille = document.createElement("span");
+    pastille.className = "pastille";
+    pastille.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t.icone + "</svg>";
+    var corps = document.createElement("div");
+    var nom = document.createElement("div"); nom.className = "nom"; nom.textContent = t.nom;
+    var ref = document.createElement("div"); ref.className = "ref"; ref.textContent = f[0];
+    corps.appendChild(nom); corps.appendChild(ref);
+    if (f[1]) {
+      var eq = document.createElement("div"); eq.className = "equiv";
+      eq.textContent = "Équivalences : " + f[1];
+      corps.appendChild(eq);
+    }
+    if (f[2]) {
+      var note = document.createElement("div"); note.className = "note"; note.textContent = f[2];
+      corps.appendChild(note);
+    }
+    li.appendChild(pastille); li.appendChild(corps);
+    return li;
+  }
+
+  function texteFiltresVehicule(v) {
+    var lignes = ["Filtres — " + v.marque + " " + v.modele + " (" + v.annees + ") " + v.moteur + " " + v.carb];
+    TYPES_FILTRES.forEach(function (t) {
+      var f = v[t.id];
+      lignes.push(t.nom + " : " + f[0] + (f[1] ? " (équiv. " + f[1] + ")" : "") + (f[2] ? " — " + f[2] : ""));
+    });
+    lignes.push("Références indicatives, à confirmer par plaque d’immatriculation.");
+    return lignes.join("\n");
+  }
+
+  function carteVehicule(v) {
+    var article = document.createElement("article");
+    article.className = "vehicule-filtres";
+    var h3 = document.createElement("h3");
+    h3.textContent = v.marque + " ";
+    var spanModele = document.createElement("span"); spanModele.textContent = v.modele;
+    h3.appendChild(spanModele);
+    var meta = document.createElement("p");
+    meta.className = "vehicule-meta";
+    meta.textContent = v.annees + " · " + v.moteur + " · " + v.carb;
+    var liste = document.createElement("ul");
+    liste.className = "liste-filtres";
+    TYPES_FILTRES.forEach(function (t) {
+      if (typeFiltreChoisi !== "tous" && typeFiltreChoisi !== t.id) return;
+      liste.appendChild(ligneFiltre(v, t));
+    });
+    var actions = document.createElement("div");
+    actions.className = "vehicule-actions";
+    var btnRdv = document.createElement("button");
+    btnRdv.type = "button"; btnRdv.className = "btn btn-rouge";
+    btnRdv.textContent = "Révision avec ces filtres";
+    btnRdv.addEventListener("click", function () {
+      selectPrestation.value = "Révision";
+      document.getElementById("vehicule").value =
+        v.marque + " " + v.modele + " " + v.moteur + " " + v.carb;
+      document.getElementById("message").value = texteFiltresVehicule(v);
+      document.getElementById("rendez-vous").scrollIntoView({ behavior: "smooth" });
+    });
+    var btnCopier = document.createElement("button");
+    btnCopier.type = "button"; btnCopier.className = "btn btn-contour";
+    btnCopier.textContent = "Copier les références";
+    btnCopier.addEventListener("click", function () {
+      function fait() {
+        btnCopier.textContent = "Références copiées !";
+        setTimeout(function () { btnCopier.textContent = "Copier les références"; }, 2600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texteFiltresVehicule(v)).then(fait, fait);
+      } else { fait(); }
+    });
+    actions.appendChild(btnRdv); actions.appendChild(btnCopier);
+    article.appendChild(h3); article.appendChild(meta);
+    article.appendChild(liste); article.appendChild(actions);
+    return article;
+  }
+
+  function afficherFiltres() {
+    var q = sansAccents(champRechercheFiltres.value.trim());
+    var marque = selectMarqueFiltres.value;
+    var modele = selectModeleFiltres.value;
+    var resultats = FILTRES_DB.filter(function (v) {
+      if (marque && v.marque !== marque) return false;
+      if (modele && (v.marque + "|" + v.modele) !== modele) return false;
+      if (q && texteVehicule(v).indexOf(q) === -1) return false;
+      return true;
+    });
+    var filtreActif = !!(q || marque || modele);
+    var affiches = (filtreActif || tousFiltresAffiches)
+      ? resultats : resultats.slice(0, LIMITE_FILTRES);
+
+    grilleFiltres.innerHTML = "";
+    affiches.forEach(function (v) { grilleFiltres.appendChild(carteVehicule(v)); });
+    videFiltres.style.display = resultats.length ? "none" : "block";
+
+    if (!resultats.length) {
+      compteurFiltres.innerHTML = "<strong>Aucun véhicule trouvé</strong> pour cette recherche.";
+    } else if (affiches.length < resultats.length) {
+      compteurFiltres.innerHTML = "<strong>" + resultats.length + " véhicules</strong> dans la base — les " +
+        affiches.length + " premiers sont affichés, affinez avec la marque, le modèle ou la recherche.";
+    } else {
+      compteurFiltres.innerHTML = "<strong>" + resultats.length + (resultats.length > 1 ? " véhicules" : " véhicule") +
+        "</strong> dans la base" + (filtreActif ? " pour cette recherche." : ".");
+    }
+    btnFiltresPlus.style.display =
+      (!filtreActif && resultats.length > LIMITE_FILTRES) ? "" : "none";
+    btnFiltresPlus.textContent = tousFiltresAffiches
+      ? "Réduire la liste" : "Voir les " + resultats.length + " véhicules de la base";
+  }
+
+  champRechercheFiltres.addEventListener("input", afficherFiltres);
+  selectMarqueFiltres.addEventListener("change", function () {
+    majModelesFiltres(); afficherFiltres();
+  });
+  selectModeleFiltres.addEventListener("change", afficherFiltres);
+  document.querySelectorAll(".type-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      typeFiltreChoisi = chip.getAttribute("data-type");
+      document.querySelectorAll(".type-chip").forEach(function (c) {
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      afficherFiltres();
+    });
+  });
+  btnFiltresPlus.addEventListener("click", function () {
+    tousFiltresAffiches = !tousFiltresAffiches;
+    afficherFiltres();
+    if (!tousFiltresAffiches) {
+      document.getElementById("filtres").scrollIntoView({ behavior: "smooth" });
+    }
+  });
+  majModelesFiltres();
+  afficherFiltres();
 
   /* ---------------- Agenda ---------------- */
   // Horaires du garage : lundi au vendredi, 9 h-12 h et 14 h-18 h. Fermé samedi et dimanche.
