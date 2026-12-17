@@ -1031,8 +1031,13 @@
                   </button>
                   <div class="deux">
                     <button type="button" class="btn btn-contour" id="btn-copier-chiffrage">Copier le devis</button>
-                    <button type="button" class="btn btn-contour" id="btn-telecharger-chiffrage">Télécharger le devis</button>
+                    <button type="button" class="btn btn-contour" id="btn-telecharger-chiffrage">Télécharger le devis (PDF)</button>
                   </div>
+                </div>
+                <p class="devis-envoi-etat" id="devis-telechargement-etat" aria-live="polite"></p>
+                <div class="repli-envoi" id="devis-repli-telechargement">
+                  <button type="button" class="btn btn-chrome" id="btn-partager-chiffrage">Partager le PDF</button>
+                  <button type="button" class="btn btn-contour" id="btn-copier-chiffrage-repli">Copier le devis</button>
                 </div>
                 <p class="devis-envoi-etat" id="devis-envoi-etat" aria-live="polite"></p>
                 <p class="doute-envoi" id="devis-doute" style="display:none">Un doute&nbsp;? Envoyez aussi ce devis par SMS ou WhatsApp&nbsp;:</p>
@@ -2429,7 +2434,50 @@
       plaque: plaqueDevis,
       kilometrage: kilometrage,
       totalTTC: totalTTC,
-      texte: texte
+      texte: texte,
+      pdf: {
+        vehicule: vehicule,
+        plaque: plaqueDevis,
+        kilometrage: kilometrage !== null ? formatKm(kilometrage) : "",
+        lignes: lignes.map(function (l) {
+          return {
+            nom: l.op.nom,
+            detail: "Pièces " + (l.pieces[1] ? fourchetteHT(l.pieces[0], l.pieces[1]) : "—") +
+              " · Main-d’œuvre " + heures(l.temps) + " " + l.taux + " × " +
+              formatTaux(tauxHT(l.taux)) + " € HT/h = " + eurosHT(l.mo),
+            montant: fourchetteHT(l.pieces[0] + l.mo, l.pieces[1] + l.mo)
+          };
+        }).concat(deductions.map(function (d) {
+          return {
+            nom: d.libelle,
+            detail: "Déduction démontage commun : − " + heures(d.temps) + " de main-d’œuvre" +
+              (d.pieces[1] ? " et pièces déjà comprises (− " + fourchetteHT(d.pieces[0], d.pieces[1]) + ")" : ""),
+            montant: "− " + fourchetteHT(d.pieces[0] + d.mo, d.pieces[1] + d.mo),
+            deduction: true
+          };
+        })),
+        totaux: [{ libelle: "Pièces (total)", valeur: fourchetteHT(piecesHT[0], piecesHT[1]) }]
+          .concat(codesTauxUtilises.map(function (code) {
+            return {
+              libelle: "Main-d’œuvre " + code + " (" + heures(moParTaux[code].temps) +
+                " × " + formatTaux(tauxHT(code)) + " € HT/h)",
+              valeur: eurosHT(moParTaux[code].mo)
+            };
+          }))
+          .concat(codesTauxUtilises.length > 1
+            ? [{ libelle: "Main-d’œuvre (total)", valeur: eurosHT(moHT) }] : [])
+          .concat([
+            { libelle: "Total HT", valeur: fourchetteHT(totalHT[0], totalHT[1]), fort: true },
+            { libelle: "TVA (20 %)", valeur: fourchetteHT(tva[0], tva[1]).replace(" HT", "") },
+            { libelle: "Total TTC estimé", valeur: fourchetteTTC(totalTTC[0], totalTTC[1]), total: true },
+            { libelle: "Durée d’intervention estimée", valeur: tempsTotal >= 4 ? "une journée" : heures(tempsTotal) }
+          ])
+          .concat(ajustements.length
+            ? [{ libelle: "Ajustements véhicule", valeur: ajustements.join(" ; ") }] : []),
+        taux: ["T1", "T2", "T3"].map(function (code) {
+          return code + " " + LIBELLES_TAUX[code] + " : " + formatTaux(tauxHT(code)) + " € HT/h";
+        }).join(" · ")
+      }
     };
     var etat = document.getElementById("devis-envoi-etat");
     etat.textContent = ""; etat.className = "devis-envoi-etat";
@@ -2533,37 +2581,423 @@
     });
   });
 
-  document.getElementById("btn-copier-chiffrage").addEventListener("click", function () {
-    if (!dernierDevis) return;
-    var bouton = this;
-    function fait() {
-      bouton.textContent = "Devis copié !";
-      setTimeout(function () { bouton.textContent = "Copier le devis"; }, 2600);
+  /* Copie robuste : presse-papiers moderne, sinon zone de texte temporaire
+     (navigateurs intégrés et anciens mobiles). Renvoie une promesse booléenne. */
+  function copierTexte(texte) {
+    function repli() {
+      var ta = document.createElement("textarea");
+      ta.value = texte;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0"; ta.style.left = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, texte.length); } catch (err) {}
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(dernierDevis.texte).then(fait, fait);
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = dernierDevis.texte;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (err) {}
-      document.body.removeChild(ta);
-      fait();
+      return navigator.clipboard.writeText(texte).then(
+        function () { return true; },
+        function () { return repli(); }
+      );
     }
+    return Promise.resolve(repli());
+  }
+  function brancherCopieDevis(idBouton) {
+    document.getElementById(idBouton).addEventListener("click", function () {
+      if (!dernierDevis) return;
+      var bouton = this;
+      var libelle = bouton.textContent;
+      copierTexte(dernierDevis.texte).then(function (ok) {
+        bouton.textContent = ok ? "Devis copié !" : "Copie impossible ici";
+        setTimeout(function () { bouton.textContent = libelle; }, 2600);
+      });
+    });
+  }
+  brancherCopieDevis("btn-copier-chiffrage");
+  brancherCopieDevis("btn-copier-chiffrage-repli");
+
+  /* ---------- PDF du devis, généré côté client (aucune librairie) ----------
+     Vrai fichier PDF A4 : identité du garage, véhicule et plaque, lignes
+     pièces / main-d’œuvre, totaux HT / TVA / TTC, mention « devis indicatif ».
+     Polices standard Helvetica (WinAnsi) pour les accents et le signe €. */
+  // PDF-DEVIS-DEBUT
+  function pdfEchapper(texte) {
+    var remplacements = {
+      "€": 128, "‚": 130, "„": 132, "…": 133, "†": 134, "‡": 135,
+      "ˆ": 136, "‰": 137, "Š": 138, "‹": 139, "Œ": 140, "Ž": 142,
+      "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150,
+      "—": 151, "˜": 152, "™": 153, "š": 154, "›": 155, "œ": 156,
+      "ž": 158, "Ÿ": 159, "−": 45, " ": 32, " ": 32, " ": 32
+    };
+    var sortie = "";
+    var s = String(texte == null ? "" : texte);
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i), code = s.charCodeAt(i);
+      if (remplacements.hasOwnProperty(c)) code = remplacements[c];
+      if (code === 92 || code === 40 || code === 41) sortie += "\\" + c;
+      else if (code >= 32 && code <= 126) sortie += c;
+      else if (code <= 255) {
+        var octal = code.toString(8);
+        while (octal.length < 3) octal = "0" + octal;
+        sortie += "\\" + octal;
+      } else sortie += "?";
+    }
+    return sortie;
+  }
+  var PDF_LARGEURS = {
+    " ": 278, "!": 278, "\"": 355, "#": 556, "$": 556, "%": 889, "&": 667,
+    "'": 222, "(": 333, ")": 333, "*": 389, "+": 584, ",": 278, "-": 333,
+    ".": 278, "/": 278, ":": 278, ";": 278, "<": 584, "=": 584, ">": 584,
+    "?": 556, "@": 1015, "[": 278, "\\": 278, "]": 278, "^": 469, "_": 556,
+    "`": 333, "{": 334, "|": 260, "}": 334, "~": 584, "€": 556, "—": 1000,
+    "–": 556, "’": 222, "‘": 222, "“": 400, "”": 400, "•": 350, "×": 556,
+    "·": 278, "°": 400, "œ": 944, "Œ": 1000, "−": 333, " ": 278
+  };
+  function pdfLargeurTexte(texte, taille, gras) {
+    var total = 0, s = String(texte);
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i), w = PDF_LARGEURS[c];
+      if (w === undefined) {
+        var base = c.normalize ? c.normalize("NFD").charAt(0) : c;
+        if (base >= "0" && base <= "9") w = 556;
+        else if ("MW".indexOf(base) !== -1) w = 889;
+        else if (base >= "A" && base <= "Z") w = 667;
+        else if ("mw".indexOf(base) !== -1) w = 833;
+        else if ("iljtfI".indexOf(base) !== -1) w = 278;
+        else if (base >= "a" && base <= "z") w = 556;
+        else w = 556;
+      }
+      total += w;
+    }
+    return total * taille / 1000 * (gras ? 1.03 : 1);
+  }
+  function pdfDecouper(texte, taille, gras, largeurMax) {
+    var mots = String(texte).split(/\s+/).filter(Boolean);
+    var lignes = [], ligne = "";
+    mots.forEach(function (mot) {
+      var essai = ligne ? ligne + " " + mot : mot;
+      if (ligne && pdfLargeurTexte(essai, taille, gras) > largeurMax) {
+        lignes.push(ligne); ligne = mot;
+      } else ligne = essai;
+    });
+    if (ligne) lignes.push(ligne);
+    return lignes.length ? lignes : [""];
+  }
+  function genererPdfDevis(d) {
+    var L = 595.28, H = 841.89, M = 48, LARGEUR = L - 2 * M;
+    var pages = [[]], y = 0;
+    function ops() { return pages[pages.length - 1]; }
+    function couleur(hex) {
+      var n = parseInt(hex.slice(1), 16);
+      return ((n >> 16 & 255) / 255).toFixed(3) + " " +
+             ((n >> 8 & 255) / 255).toFixed(3) + " " +
+             ((n & 255) / 255).toFixed(3);
+    }
+    function rect(x, yBas, larg, haut, fond, bord) {
+      var o = "";
+      if (fond) o += couleur(fond) + " rg\n";
+      if (bord) o += couleur(bord) + " RG 0.8 w\n";
+      o += x.toFixed(1) + " " + yBas.toFixed(1) + " " + larg.toFixed(1) + " " +
+           haut.toFixed(1) + " re " + (fond && bord ? "B" : fond ? "f" : "S") + "\n";
+      ops().push(o);
+    }
+    function trait(x1, x2, yy, hex, epaisseur) {
+      ops().push(couleur(hex) + " RG " + (epaisseur || 0.7) + " w " +
+        x1.toFixed(1) + " " + yy.toFixed(1) + " m " + x2.toFixed(1) + " " +
+        yy.toFixed(1) + " l S\n");
+    }
+    function texte(x, yy, contenu, taille, police, hex, alignement) {
+      var gras = police !== "F1";
+      var larg = pdfLargeurTexte(contenu, taille, gras);
+      if (alignement === "droite") x -= larg;
+      else if (alignement === "centre") x -= larg / 2;
+      ops().push("BT /" + police + " " + taille + " Tf " + couleur(hex) + " rg " +
+        x.toFixed(1) + " " + yy.toFixed(1) + " Td (" + pdfEchapper(contenu) + ") Tj ET\n");
+    }
+    function texteDecoupe(x, yy, contenu, taille, police, hex, largeurMax, interligne) {
+      var lignes = pdfDecouper(contenu, taille, police !== "F1", largeurMax);
+      lignes.forEach(function (ligne, i) {
+        texte(x, yy - i * interligne, ligne, taille, police, hex);
+      });
+      return lignes.length * interligne;
+    }
+    function entete(premiere) {
+      rect(0, H - 84, L, 84, "#0a0a0c");
+      rect(0, H - 88, L, 4, "#e10600");
+      texte(M, H - 42, "TDM 26 ALLEX", premiere ? 27 : 20, "F3", "#ffffff");
+      texte(L - M, H - 40, "Entretien • Réparation • Performance", 10.5, "F2", "#ff2a1f", "droite");
+      texte(M, H - 62, "21 allée de Charponnet, 26400 Allex (Drôme)", 10.5, "F1", "#c3c8cf");
+      texte(L - M, H - 62, "07 52 04 26 47 · Lun.–ven. 9 h-12 h / 14 h-18 h", 10.5, "F1", "#c3c8cf", "droite");
+      y = H - 122;
+    }
+    function nouvellePageSiBesoin(hauteur) {
+      if (y - hauteur < 64) { pages.push([]); entete(false); return true; }
+      return false;
+    }
+
+    entete(true);
+    texte(M, y, "DEVIS INDICATIF", 23, "F3", "#141419");
+    texte(L - M, y + 2, "Établi le " + d.date, 11, "F1", "#55555f", "droite");
+    y -= 12; rect(M, y, 64, 3.5, "#e10600"); y -= 26;
+
+    // Bloc véhicule / client
+    var infos = [["Véhicule", d.vehicule]];
+    if (d.plaque) infos.push(["Plaque d’immatriculation", d.plaque]);
+    if (d.kilometrage) infos.push(["Kilométrage", d.kilometrage]);
+    if (d.client) infos.push(["Client", d.client + (d.telephone ? " · " + d.telephone : "")]);
+    else if (d.telephone) infos.push(["Téléphone", d.telephone]);
+    var hauteurInfos = infos.length * 17 + 18;
+    rect(M, y - hauteurInfos + 14, LARGEUR, hauteurInfos, "#f2f3f5", "#d8dce1");
+    infos.forEach(function (info, i) {
+      var yy = y - 8 - i * 17;
+      texte(M + 14, yy, info[0] + " :", 10.5, "F2", "#55555f");
+      texte(M + 168, yy, info[1], 11, "F2", "#141419");
+    });
+    y -= hauteurInfos + 16;
+
+    // Tableau des prestations
+    function enteteTableau() {
+      rect(M, y - 8, LARGEUR, 24, "#141419");
+      texte(M + 12, y, "PRESTATIONS", 10, "F2", "#ffffff");
+      texte(L - M - 12, y, "MONTANT HT", 10, "F2", "#ffffff", "droite");
+      y -= 30;
+    }
+    enteteTableau();
+    d.lignes.forEach(function (ligne) {
+      var detailLignes = pdfDecouper(ligne.detail, 9.5, false, LARGEUR - 170);
+      var hauteur = 18 + detailLignes.length * 12.5 + 8;
+      if (nouvellePageSiBesoin(hauteur + 30)) enteteTableau();
+      texte(M + 12, y, ligne.nom, 11.5, "F2", ligne.deduction ? "#1d7a4a" : "#141419");
+      texte(L - M - 12, y, ligne.montant, 11, "F2", ligne.deduction ? "#1d7a4a" : "#141419", "droite");
+      detailLignes.forEach(function (dl, i) {
+        texte(M + 12, y - 15 - i * 12.5, dl, 9.5, "F1", "#55555f");
+      });
+      y -= hauteur - 6;
+      trait(M, L - M, y + 4, "#e2e5e9");
+      y -= 12;
+    });
+
+    // Totaux
+    var largeurTotaux = 292, xTotaux = L - M - largeurTotaux;
+    var hauteurTotaux = d.totaux.reduce(function (acc, t) {
+      if (t.total) return acc + 30;
+      if (pdfLargeurTexte(t.libelle + " " + t.valeur, 10.5, false) > largeurTotaux - 16) {
+        return acc + 14 + pdfDecouper(t.valeur, 10.5, false, largeurTotaux - 24).length * 13 + 5;
+      }
+      return acc + 19;
+    }, 14);
+    nouvellePageSiBesoin(hauteurTotaux + 90);
+    y -= 4;
+    rect(xTotaux, y - hauteurTotaux + 16, largeurTotaux, hauteurTotaux, "#f2f3f5", "#d8dce1");
+    d.totaux.forEach(function (t) {
+      if (t.total) {
+        trait(xTotaux + 12, L - M - 12, y + 8, "#e10600", 1.4);
+        texte(xTotaux + 12, y - 12, t.libelle, 13, "F2", "#141419");
+        texte(L - M - 12, y - 12, t.valeur, 13.5, "F2", "#e10600", "droite");
+        y -= 30;
+      } else if (pdfLargeurTexte(t.libelle + " " + t.valeur, 10.5, false) > largeurTotaux - 16) {
+        texte(xTotaux + 12, y, t.libelle + " :", 10.5, t.fort ? "F2" : "F1", "#141419");
+        y -= 14;
+        var h = texteDecoupe(xTotaux + 12, y, t.valeur, 10.5, t.fort ? "F2" : "F1",
+          "#141419", largeurTotaux - 24, 13);
+        y -= h + 5;
+      } else {
+        texte(xTotaux + 12, y, t.libelle, 10.5, t.fort ? "F2" : "F1", "#141419");
+        texte(L - M - 12, y, t.valeur, 10.5, "F2", "#141419", "droite");
+        y -= 19;
+      }
+    });
+    y -= 22;
+
+    y -= texteDecoupe(M, y, "Taux horaires atelier : " + d.taux + " (TVA 20 %).",
+      9.5, "F1", "#55555f", LARGEUR, 13) + 11;
+    var mention =
+      "Devis indicatif — devis confirmé au garage après identification du véhicule par plaque " +
+      "d’immatriculation et contrôle. Prix pièces indicatifs, établis à partir des tarifs publics " +
+      "Oscaro relevés le 17 décembre 2026 et estimés en fourchette selon les références possibles ; " +
+      "les temps sont des temps barémés indicatifs. Le tarif définitif dépend de la référence " +
+      "exacte des pièces et de l’état du véhicule. Pour confirmer ce devis ou prendre rendez-vous : " +
+      "07 52 04 26 47.";
+    var mentionLignes = pdfDecouper(mention, 9.5, false, LARGEUR - 28);
+    var hauteurMention = mentionLignes.length * 13 + 22;
+    nouvellePageSiBesoin(hauteurMention + 10);
+    rect(M, y - hauteurMention + 14, LARGEUR, hauteurMention, "#fff6e0", "#e8c96a");
+    mentionLignes.forEach(function (ligne, i) {
+      texte(M + 14, y - 6 - i * 13, ligne, 9.5, "F1", "#5a4a14");
+    });
+
+    // Pieds de page
+    pages.forEach(function (pageOps, i) {
+      var pied = "BT /F1 8.5 Tf " + couleur("#8d949e") + " rg " + M + " 34 Td (" +
+        pdfEchapper("Garage TDM 26 Allex — 21 allée de Charponnet, 26400 Allex — 07 52 04 26 47") +
+        ") Tj ET\n";
+      var num = "Page " + (i + 1) + " / " + pages.length;
+      pied += "BT /F1 8.5 Tf " + couleur("#8d949e") + " rg " +
+        (L - M - pdfLargeurTexte(num, 8.5, false)).toFixed(1) + " 34 Td (" +
+        pdfEchapper(num) + ") Tj ET\n";
+      pageOps.push(pied);
+    });
+
+    // Assemblage du fichier PDF
+    var objets = [];
+    objets[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    var enfants = pages.map(function (_, i) { return (6 + i * 2) + " 0 R"; }).join(" ");
+    objets[2] = "<< /Type /Pages /Kids [" + enfants + "] /Count " + pages.length + " >>";
+    objets[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objets[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    objets[5] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-BoldOblique /Encoding /WinAnsiEncoding >>";
+    pages.forEach(function (pageOps, i) {
+      var contenu = pageOps.join("");
+      objets[6 + i * 2] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + L + " " + H + "] " +
+        "/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents " + (7 + i * 2) + " 0 R >>";
+      objets[7 + i * 2] = "<< /Length " + contenu.length + " >>\nstream\n" + contenu + "endstream";
+    });
+    var infoNum = 6 + pages.length * 2;
+    objets[infoNum] = "<< /Title (" + pdfEchapper("Devis indicatif - Garage TDM 26 Allex") +
+      ") /Author (" + pdfEchapper("Garage TDM 26 Allex") + ") >>";
+
+    var pdf = "%PDF-1.4\n";
+    var positions = [];
+    for (var n = 1; n < objets.length; n++) {
+      positions[n] = pdf.length;
+      pdf += n + " 0 obj\n" + objets[n] + "\nendobj\n";
+    }
+    var debutXref = pdf.length;
+    pdf += "xref\n0 " + objets.length + "\n0000000000 65535 f \n";
+    for (var k = 1; k < objets.length; k++) {
+      var pos = String(positions[k]);
+      while (pos.length < 10) pos = "0" + pos;
+      pdf += pos + " 00000 n \n";
+    }
+    pdf += "trailer\n<< /Size " + objets.length + " /Root 1 0 R /Info " + infoNum +
+      " 0 R >>\nstartxref\n" + debutXref + "\n%%EOF";
+    var octets = new Uint8Array(pdf.length);
+    for (var j = 0; j < pdf.length; j++) octets[j] = pdf.charCodeAt(j) & 255;
+    return octets;
+  }
+  // PDF-DEVIS-FIN
+
+  function fichierPdfDevis() {
+    var donnees = {};
+    var source = dernierDevis.pdf;
+    Object.keys(source).forEach(function (cle) { donnees[cle] = source[cle]; });
+    donnees.client = document.getElementById("devis-nom").value.trim();
+    donnees.telephone = document.getElementById("devis-telephone").value.trim();
+    try {
+      donnees.date = new Date().toLocaleDateString("fr-FR",
+        { day: "numeric", month: "long", year: "numeric" });
+    } catch (err) {
+      donnees.date = new Date().toLocaleDateString();
+    }
+    var octets = genererPdfDevis(donnees);
+    var suffixe = (dernierDevis.plaque || "").replace(/[^A-Za-z0-9]/g, "");
+    var nom = "devis-tdm26-allex" + (suffixe ? "-" + suffixe : "") + ".pdf";
+    var blob = new Blob([octets], { type: "application/pdf" });
+    var fichier = null;
+    try { fichier = new File([blob], nom, { type: "application/pdf" }); } catch (err) {}
+    return { blob: blob, fichier: fichier, nom: nom };
+  }
+  function afficherRepliTelechargement(message, ok) {
+    var etat = document.getElementById("devis-telechargement-etat");
+    etat.textContent = message;
+    etat.className = "devis-envoi-etat " + (ok ? "ok" : "echec");
+    document.getElementById("devis-repli-telechargement").classList.add("visible");
+  }
+  function partagerPdfDevis() {
+    if (!dernierDevis) return Promise.resolve(false);
+    var pdf = fichierPdfDevis();
+    if (pdf.fichier && navigator.share && navigator.canShare &&
+        navigator.canShare({ files: [pdf.fichier] })) {
+      return navigator.share({
+        files: [pdf.fichier],
+        title: "Devis — Garage TDM 26 Allex",
+        text: dernierDevis.texte
+      }).then(function () { return true; }, function () { return false; });
+    }
+    if (navigator.share) {
+      return navigator.share({
+        title: "Devis — Garage TDM 26 Allex",
+        text: dernierDevis.texte
+      }).then(function () { return true; }, function () { return false; });
+    }
+    return copierTexte(dernierDevis.texte);
+  }
+  document.getElementById("btn-partager-chiffrage").addEventListener("click", function () {
+    partagerPdfDevis().then(function (ok) {
+      afficherRepliTelechargement(ok
+        ? "Devis partagé (ou copié) : vous pouvez l’enregistrer ou l’envoyer depuis l’application choisie."
+        : "Le partage a été annulé ou bloqué ici. Utilisez « Copier le devis », ou ouvrez cette page dans Chrome / Safari pour télécharger le PDF.",
+        ok);
+    });
   });
 
   document.getElementById("btn-telecharger-chiffrage").addEventListener("click", function () {
     if (!dernierDevis) return;
-    var blob = new Blob([dernierDevis.texte], { type: "text/plain;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "chiffrage-tdm26-allex.txt";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    var bouton = this;
+    var pdf;
+    try {
+      pdf = fichierPdfDevis();
+    } catch (err) {
+      afficherRepliTelechargement(
+        "La génération du PDF a échoué sur cet appareil. Utilisez « Partager le PDF » ou « Copier le devis » ci-dessous.", false);
+      return;
+    }
+    var ua = navigator.userAgent || "";
+    var navigateurIntegre = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|WhatsApp|Snapchat|TikTok|MicroMessenger/i.test(ua);
+    function telechargerParLien() {
+      var url = URL.createObjectURL(pdf.blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = pdf.nom;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 1000);
+      // Laisser l'URL vivante le temps que le téléchargement démarre
+      // (les mobiles lents perdent le fichier si on la révoque trop tôt).
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }
+    bouton.disabled = true;
+    var promesse;
+    if (navigateurIntegre && pdf.fichier && navigator.share && navigator.canShare &&
+        navigator.canShare({ files: [pdf.fichier] })) {
+      // Les navigateurs intégrés (Facebook, Instagram…) ignorent le
+      // téléchargement de fichiers : le partage natif est la voie fiable.
+      promesse = partagerPdfDevis().then(function (ok) {
+        afficherRepliTelechargement(ok
+          ? "Choisissez « Enregistrer » / « Fichiers » dans le partage pour garder le PDF de votre devis."
+          : "Le partage a été annulé ou bloqué dans cette application. Réessayez avec « Partager le PDF », copiez le devis, ou ouvrez cette page dans Chrome / Safari.",
+          ok);
+      });
+    } else if (navigateurIntegre) {
+      // Sans partage de fichier, ouvrir le PDF dans un nouvel onglet :
+      // le lecteur intégré permet ensuite de l'enregistrer.
+      var urlOuverture = URL.createObjectURL(pdf.blob);
+      var fenetre = null;
+      try { fenetre = window.open(urlOuverture, "_blank"); } catch (err) {}
+      if (!fenetre) telechargerParLien();
+      setTimeout(function () { URL.revokeObjectURL(urlOuverture); }, 60000);
+      afficherRepliTelechargement(
+        "Votre PDF s’ouvre dans un nouvel onglet : enregistrez-le depuis le lecteur PDF. " +
+        "Si rien ne s’est ouvert, utilisez « Partager le PDF » ou « Copier le devis » ci-dessous, " +
+        "ou ouvrez cette page dans Chrome / Safari.", true);
+      promesse = Promise.resolve();
+    } else {
+      telechargerParLien();
+      afficherRepliTelechargement(
+        "Téléchargement du PDF lancé. Si le fichier n’apparaît pas dans vos téléchargements, " +
+        "utilisez « Partager le PDF » ou « Copier le devis » ci-dessous.", true);
+      promesse = Promise.resolve();
+    }
+    promesse.then(function () { bouton.disabled = false; });
   });
 
 
