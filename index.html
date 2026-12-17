@@ -291,6 +291,10 @@
   .devis-envoi-etat{margin:12px 0 0;text-align:center;font-size:.95rem;color:var(--texte-2);min-height:1.2em}
   .devis-envoi-etat.ok{color:#7ee2ae}
   .devis-envoi-etat.echec{color:#ffcf7d}
+  .repli-envoi{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .repli-envoi.visible{display:grid}
+  .repli-envoi .btn{width:100%}
+  @media (max-width:560px){.repli-envoi{grid-template-columns:1fr}}
   @media (max-width:560px){
     .operations-grille{grid-template-columns:1fr}
     .chiffrage-actions .deux{grid-template-columns:1fr}
@@ -772,6 +776,10 @@
               </div>
             </div>
             <p class="devis-envoi-etat" id="devis-envoi-etat" aria-live="polite"></p>
+            <div class="repli-envoi" id="devis-repli">
+              <a class="btn btn-chrome" id="btn-sms-chiffrage" href="sms:+33752042647">Envoyer par SMS</a>
+              <a class="btn btn-contour" id="btn-whatsapp-chiffrage" href="https://wa.me/33752042647" target="_blank" rel="noopener">Envoyer par WhatsApp</a>
+            </div>
           </div>
           <p class="devis-incompatible" id="devis-incompatible" role="status"></p>
         </div>
@@ -1025,6 +1033,8 @@
             <ul class="recap" id="recap"></ul>
             <div class="confirmation-actions">
               <button type="button" class="btn btn-rouge" id="btn-reessayer" style="display:none">Réessayer l’envoi</button>
+              <a class="btn btn-chrome" id="btn-sms" href="sms:+33752042647" style="display:none">Envoyer par SMS</a>
+              <a class="btn btn-chrome" id="btn-whatsapp" href="https://wa.me/33752042647" target="_blank" rel="noopener" style="display:none">Envoyer par WhatsApp</a>
               <button type="button" class="btn btn-chrome" id="btn-copier">Copier ma demande</button>
               <button type="button" class="btn btn-contour" id="btn-telecharger">Télécharger le récapitulatif</button>
               <button type="button" class="btn btn-contour" id="btn-autre">Autre demande</button>
@@ -1480,6 +1490,7 @@
     };
     var etat = document.getElementById("devis-envoi-etat");
     etat.textContent = ""; etat.className = "devis-envoi-etat";
+    afficherRepliChiffrage(null);
 
     if (!auto && window.innerWidth <= 900) {
       document.getElementById("devis-resultat").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1501,6 +1512,23 @@
     document.getElementById("rendez-vous").scrollIntoView({ behavior: "smooth" });
   });
 
+  /* Repli SMS / WhatsApp : si l'envoi automatique échoue, le client envoie
+     lui-même le récapitulatif pré-rempli au portable du garage, en un tap. */
+  var TEL_GARAGE_INTL = "+33752042647";
+  function lienSms(texte) {
+    return "sms:" + TEL_GARAGE_INTL + "?&body=" + encodeURIComponent(texte);
+  }
+  function lienWhatsApp(texte) {
+    return "https://wa.me/" + TEL_GARAGE_INTL.slice(1) + "?text=" + encodeURIComponent(texte);
+  }
+  function afficherRepliChiffrage(texte) {
+    var repli = document.getElementById("devis-repli");
+    if (!texte) { repli.classList.remove("visible"); return; }
+    document.getElementById("btn-sms-chiffrage").href = lienSms(texte);
+    document.getElementById("btn-whatsapp-chiffrage").href = lienWhatsApp(texte);
+    repli.classList.add("visible");
+  }
+
   var envoiChiffrageEnCours = false;
   document.getElementById("btn-envoyer-chiffrage").addEventListener("click", function () {
     if (!dernierDevis || envoiChiffrageEnCours) return;
@@ -1519,6 +1547,7 @@
     bouton.disabled = true;
     bouton.textContent = "Envoi en cours…";
     etat.textContent = ""; etat.className = "devis-envoi-etat";
+    afficherRepliChiffrage(null);
     envoyerAuGarage({
       _subject: "Chiffrage en ligne — " + dernierDevis.operations.join(" + ") +
         " — " + dernierDevis.vehicule + " — " + nom,
@@ -1535,9 +1564,14 @@
     }).then(function () {
       etat.textContent = "Chiffrage envoyé au garage ! Il vous recontactera au " + telephone + " pour confirmer le devis après identification par plaque.";
       etat.className = "devis-envoi-etat ok";
+      afficherRepliChiffrage(null);
     }, function () {
-      etat.textContent = "L’envoi n’a pas abouti (connexion ou service indisponible). Réessayez, ou appelez le garage au 07 52 04 26 47 avec ce chiffrage (copie ou téléchargement ci-dessus).";
+      etat.textContent = "L’envoi automatique n’a pas abouti. Envoyez ce chiffrage au garage en un tap par SMS ou WhatsApp ci-dessous (texte déjà rempli), ou appelez le 07 52 04 26 47.";
       etat.className = "devis-envoi-etat echec";
+      afficherRepliChiffrage(
+        "Bonjour, voici mon chiffrage en ligne — Garage TDM 26 Allex\n" +
+        "Nom : " + nom + "\nTéléphone : " + telephone + "\n" + dernierDevis.texte
+      );
     }).then(function () {
       envoiChiffrageEnCours = false;
       bouton.disabled = false;
@@ -2474,9 +2508,11 @@
   /* ---------------- Envoi de la demande ---------------- */
   // Envoi automatique par email au garage via FormSubmit (service de formulaire
   // sans serveur, adapté à l'hébergement statique GitHub Pages).
-  // L'adresse du garage est assemblée en deux morceaux pour ne pas l'afficher
-  // en clair dans la page ; elle n'apparaît nulle part à l'écran.
-  var POINT_ENVOI = "https://formsubmit.co/ajax/" + ["tdm-26", "26400.fr"].join("@");
+  // On utilise la chaîne aléatoire fournie par l'email d'activation FormSubmit
+  // à la place de l'adresse email brute : avec l'adresse en clair, les envois
+  // échouaient pour les clients (notamment depuis le navigateur intégré
+  // Facebook) alors que le test du garage passait.
+  var POINT_ENVOI = "https://formsubmit.co/ajax/a3d9f0734b210ce9c35d2e95b8643d1b";
   var formulaire = document.getElementById("formulaire-rdv");
   var erreur = document.getElementById("erreur-formulaire");
   var confirmation = document.getElementById("confirmation");
@@ -2487,24 +2523,37 @@
   var envoiEnCours = false;
 
   function envoyerAuGarage(charge) {
-    var controleur = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 15000) : null;
-    return fetch(POINT_ENVOI, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(charge),
-      signal: controleur ? controleur.signal : undefined
-    }).then(function (reponse) {
-      if (minuteur) clearTimeout(minuteur);
-      return reponse.json().catch(function () { return {}; }).then(function (donnees) {
-        var ok = reponse.ok && (donnees.success === "true" || donnees.success === true);
-        if (!ok) throw new Error(donnees.message || "Envoi refusé");
-        return donnees;
+    // Deux tentatives : d'abord en FormData (requête « simple », sans
+    // pré-vérification CORS — la plus tolérée par les navigateurs intégrés
+    // type Facebook), puis en JSON si la première n'aboutit pas.
+    // Un échec n'est déclaré que si FormSubmit ne répond pas success.
+    function tentative(enJson) {
+      var controleur = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 15000) : null;
+      var options = { method: "POST", headers: { "Accept": "application/json" } };
+      if (enJson) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(charge);
+      } else {
+        var formData = new FormData();
+        Object.keys(charge).forEach(function (cle) { formData.append(cle, charge[cle]); });
+        options.body = formData;
+      }
+      if (controleur) options.signal = controleur.signal;
+      return fetch(POINT_ENVOI, options).then(function (reponse) {
+        if (minuteur) clearTimeout(minuteur);
+        return reponse.json().catch(function () { return {}; }).then(function (donnees) {
+          var ok = reponse.ok && (donnees.success === "true" || donnees.success === true ||
+            (donnees.success === undefined && /success/i.test(donnees.message || "")));
+          if (!ok) throw new Error(donnees.message || "Envoi refusé");
+          return donnees;
+        });
+      }, function (err) {
+        if (minuteur) clearTimeout(minuteur);
+        throw err;
       });
-    }, function (err) {
-      if (minuteur) clearTimeout(minuteur);
-      throw err;
-    });
+    }
+    return tentative(false).catch(function () { return tentative(true); });
   }
 
   function afficherConfirmation(envoye) {
@@ -2513,6 +2562,8 @@
     var transmission = document.getElementById("confirmation-transmission");
     var icone = document.getElementById("confirmation-icone");
     var btnReessayer = document.getElementById("btn-reessayer");
+    var btnSms = document.getElementById("btn-sms");
+    var btnWhatsApp = document.getElementById("btn-whatsapp");
     confirmation.classList.toggle("echec", !envoye);
     if (envoye) {
       icone.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -2524,6 +2575,8 @@
         "Le rendez-vous est définitif une fois confirmé par le garage. " +
         "En cas d’urgence, appelez le garage au 07 52 04 26 47.";
       btnReessayer.style.display = "none";
+      btnSms.style.display = "none";
+      btnWhatsApp.style.display = "none";
     } else {
       icone.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5h.01"/><circle cx="12" cy="12" r="10"/></svg>';
       titre.textContent = "L’envoi n’a pas abouti";
@@ -2531,9 +2584,14 @@
         "Merci " + dernierNom + " ! Votre demande est prête, mais l’envoi automatique au garage n’a pas abouti " +
         "(connexion ou service d’envoi indisponible). Elle n’est donc pas encore parvenue au garage.";
       transmission.textContent =
-        "Pour finaliser, réessayez l’envoi ci-dessus, ou appelez le garage au 07 52 04 26 47 avec ce récapitulatif " +
-        "(copie ou téléchargement ci-dessus) : le rendez-vous est définitif une fois confirmé par le garage.";
+        "Pour finaliser, envoyez votre demande en un tap par SMS ou WhatsApp ci-dessus (texte déjà rempli), " +
+        "réessayez l’envoi automatique, ou appelez le garage au 07 52 04 26 47 : " +
+        "le rendez-vous est définitif une fois confirmé par le garage.";
       btnReessayer.style.display = "";
+      btnSms.href = lienSms("Bonjour, je souhaite prendre rendez-vous au garage TDM 26 Allex.\n" + derniereDemande);
+      btnWhatsApp.href = lienWhatsApp("Bonjour, je souhaite prendre rendez-vous au garage TDM 26 Allex.\n" + derniereDemande);
+      btnSms.style.display = "";
+      btnWhatsApp.style.display = "";
     }
     formulaire.style.display = "none";
     confirmation.classList.add("visible");
