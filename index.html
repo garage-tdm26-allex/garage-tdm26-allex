@@ -682,7 +682,9 @@
         votre devis détaillé — pièces estimées, temps de main-d’œuvre barémé indicatif,
         taux horaires atelier <strong id="taux-horaire-affiche">T1 mécanique courante&nbsp;: 67,65&nbsp;€ HT/h · T2 mécanique complexe&nbsp;: 74,68&nbsp;€ HT/h · T3 diagnostic / électronique&nbsp;: 105&nbsp;€ HT/h</strong>, TVA et total HT/TTC.
         Quand des opérations se recouvrent (roues déjà démontées, vidange incluse dans la révision…),
-        le démontage commun est déduit.</p>
+        le démontage commun est déduit. Prix pièces indicatifs, établis à partir des tarifs publics
+        Oscaro relevés le 17 décembre 2026 sur des véhicules courants (Peugeot 208, Renault Clio…),
+        en marques équipementiers.</p>
       </div>
       <div class="devis-grille">
         <form class="formulaire" id="formulaire-devis" novalidate>
@@ -761,9 +763,10 @@
             <ul class="devis-detail" id="devis-detail"></ul>
             <p class="devis-mention">
               <strong>Chiffrage indicatif</strong> — devis confirmé au garage après identification du véhicule
-              par plaque d’immatriculation et contrôle. Les pièces sont estimées en fourchette selon les
-              références possibles et les temps sont des temps barémés indicatifs&nbsp;: le tarif définitif
-              dépend de la référence exacte des pièces et de l’état du véhicule.
+              par plaque d’immatriculation et contrôle. Prix pièces indicatifs, établis à partir des tarifs
+              publics Oscaro relevés le 17 décembre 2026 et estimés en fourchette selon les références
+              possibles&nbsp;; les temps sont des temps barémés indicatifs. Le tarif définitif dépend de la
+              référence exacte des pièces et de l’état du véhicule.
             </p>
             <div class="chiffrage-actions">
               <button type="button" class="btn btn-rouge" id="btn-envoyer-chiffrage">
@@ -1209,6 +1212,13 @@
        indique son taux dans son champ "taux".
      OPERATIONS : pour chaque opération,
        pieces = fourchette estimée des pièces en € HT [mini, maxi],
+                établie à partir des prix publics Oscaro relevés le
+                17/12/2026 sur des véhicules courants (Peugeot 208,
+                Renault Clio…), marques équipementiers habituelles
+                (Purflux, MANN, Bosch, Valeo, Brembo, Gates, SKF,
+                Monroe, Sachs, Varta…), convertis en HT. La recharge
+                climatisation (gaz et consommables) et la géométrie
+                ne sont pas des pièces Oscaro : fourchettes atelier.
        temps  = temps de main-d'œuvre barémé indicatif, en heures
                 (0,75 = 45 min, 1,5 = 1 h 30, 4,5 = 4 h 30…).
      RECOUVREMENTS : déductions quand deux opérations partagent un
@@ -1221,24 +1231,24 @@
   function tauxHT(code) { return TAUX_HORAIRES_HT[code] || TAUX_HORAIRES_HT.T1; }
   function formatTaux(n) { return n.toFixed(2).replace(".", ",").replace(/,00$/, ""); }
   var OPERATIONS = [
-    { id: "vidange", taux: "T1", nom: "Vidange (huile + filtre à huile)", pieces: [50, 80], temps: 0.75, rdv: "Vidange", thermique: true, note: "Huile adaptée à votre moteur" },
-    { id: "revision", taux: "T1", nom: "Révision complète", pieces: [95, 165], temps: 1.5, rdv: "Révision", note: "Vidange + filtres + contrôles" },
-    { id: "filtre-air", taux: "T1", nom: "Filtre à air moteur", pieces: [18, 32], temps: 0.3, rdv: "Révision", thermique: true },
-    { id: "filtre-habitacle", taux: "T1", nom: "Filtre d’habitacle", pieces: [20, 38], temps: 0.4, rdv: "Révision", note: "Charbon actif selon version" },
-    { id: "filtre-carburant", taux: "T1", nom: "Filtre à carburant", pieces: [30, 65], temps: 0.6, rdv: "Révision", thermique: true, note: "Surtout diesel" },
-    { id: "plaquettes-av", taux: "T1", nom: "Plaquettes de frein avant", pieces: [45, 85], temps: 1, rdv: "Freinage" },
-    { id: "disques-av", taux: "T1", nom: "Disques + plaquettes avant", pieces: [130, 230], temps: 1.5, rdv: "Freinage" },
-    { id: "plaquettes-ar", taux: "T1", nom: "Plaquettes de frein arrière", pieces: [40, 75], temps: 1, rdv: "Freinage", note: "Frein de parking électrique : à confirmer" },
-    { id: "liquide-frein", taux: "T1", nom: "Liquide de frein (remplacement)", pieces: [15, 25], temps: 0.75, rdv: "Freinage" },
-    { id: "distribution", taux: "T2", nom: "Distribution (kit + pompe à eau)", pieces: [220, 380], temps: 4.5, rdv: "Autre", thermique: true, note: "Immobilisation : une journée" },
-    { id: "courroie-accessoire", taux: "T2", nom: "Courroie d’accessoire (kit)", pieces: [45, 95], temps: 1, rdv: "Autre", thermique: true },
-    { id: "embrayage", taux: "T2", nom: "Embrayage (kit complet)", pieces: [280, 480], temps: 5, rdv: "Autre", thermique: true, note: "Volant moteur bi-masse non compris" },
-    { id: "amortisseurs-av", taux: "T2", nom: "Amortisseurs avant (la paire)", pieces: [180, 320], temps: 2, rdv: "Autre", note: "Géométrie conseillée ensuite" },
-    { id: "amortisseurs-ar", taux: "T2", nom: "Amortisseurs arrière (la paire)", pieces: [130, 240], temps: 1.5, rdv: "Autre" },
+    { id: "vidange", taux: "T1", nom: "Vidange (huile + filtre à huile)", pieces: [65, 95], temps: 0.75, rdv: "Vidange", thermique: true, note: "Huile adaptée à votre moteur" },
+    { id: "revision", taux: "T1", nom: "Révision complète", pieces: [90, 145], temps: 1.5, rdv: "Révision", note: "Vidange + filtres + contrôles" },
+    { id: "filtre-air", taux: "T1", nom: "Filtre à air moteur", pieces: [13, 21], temps: 0.3, rdv: "Révision", thermique: true },
+    { id: "filtre-habitacle", taux: "T1", nom: "Filtre d’habitacle", pieces: [14, 28], temps: 0.4, rdv: "Révision", note: "Charbon actif selon version" },
+    { id: "filtre-carburant", taux: "T1", nom: "Filtre à carburant", pieces: [23, 37], temps: 0.6, rdv: "Révision", thermique: true, note: "Surtout diesel" },
+    { id: "plaquettes-av", taux: "T1", nom: "Plaquettes de frein avant", pieces: [20, 52], temps: 1, rdv: "Freinage" },
+    { id: "disques-av", taux: "T1", nom: "Disques + plaquettes avant", pieces: [80, 165], temps: 1.5, rdv: "Freinage" },
+    { id: "plaquettes-ar", taux: "T1", nom: "Plaquettes de frein arrière", pieces: [17, 50], temps: 1, rdv: "Freinage", note: "Frein de parking électrique : à confirmer" },
+    { id: "liquide-frein", taux: "T1", nom: "Liquide de frein (remplacement)", pieces: [12, 22], temps: 0.75, rdv: "Freinage" },
+    { id: "distribution", taux: "T2", nom: "Distribution (kit + pompe à eau)", pieces: [80, 180], temps: 4.5, rdv: "Autre", thermique: true, note: "Immobilisation : une journée" },
+    { id: "courroie-accessoire", taux: "T2", nom: "Courroie d’accessoire (kit)", pieces: [33, 65], temps: 1, rdv: "Autre", thermique: true },
+    { id: "embrayage", taux: "T2", nom: "Embrayage (kit complet)", pieces: [90, 240], temps: 5, rdv: "Autre", thermique: true, note: "Volant moteur bi-masse non compris" },
+    { id: "amortisseurs-av", taux: "T2", nom: "Amortisseurs avant (la paire)", pieces: [95, 165], temps: 2, rdv: "Autre", note: "Géométrie conseillée ensuite" },
+    { id: "amortisseurs-ar", taux: "T2", nom: "Amortisseurs arrière (la paire)", pieces: [60, 130], temps: 1.5, rdv: "Autre" },
     { id: "geometrie", taux: "T2", nom: "Géométrie / parallélisme", pieces: [0, 0], temps: 0.8, rdv: "Autre" },
-    { id: "batterie", taux: "T1", nom: "Batterie", pieces: [85, 165], temps: 0.4, rdv: "Autre", note: "Stop & Start (AGM/EFB) : haut de fourchette" },
+    { id: "batterie", taux: "T1", nom: "Batterie", pieces: [90, 200], temps: 0.4, rdv: "Autre", note: "Stop & Start (AGM/EFB) : haut de fourchette" },
     { id: "climatisation", taux: "T2", nom: "Climatisation (recharge)", pieces: [35, 65], temps: 0.8, rdv: "Climatisation", note: "Gaz et consommables compris" },
-    { id: "bougies", taux: "T1", nom: "Bougies d’allumage", pieces: [45, 110], temps: 0.8, rdv: "Révision", thermique: true, note: "Essence / hybride essence" },
+    { id: "bougies", taux: "T1", nom: "Bougies d’allumage", pieces: [28, 65], temps: 0.8, rdv: "Révision", thermique: true, note: "Essence / hybride essence" },
     { id: "diagnostic", taux: "T3", nom: "Diagnostic électronique", pieces: [0, 0], temps: 0.75, rdv: "Diagnostic", note: "Lecture défauts + recherche de panne" }
   ];
   var RECOUVREMENTS = [
@@ -1511,6 +1521,7 @@
     if (codesTauxUtilises.length > 1) texteMo += "\nMain-d’œuvre (total) : " + eurosHT(moHT);
     var texte =
       "Chiffrage en ligne — Garage TDM 26 Allex (indicatif, à confirmer au garage après identification par plaque)\n" +
+      "Prix pièces indicatifs, établis à partir des tarifs publics Oscaro relevés le 17/12/2026.\n" +
       "Véhicule : " + vehicule + (plaqueDevis ? " — plaque " + plaqueDevis : "") + "\n" +
       "Taux horaires atelier : " + ["T1", "T2", "T3"].map(function (code) {
         return code + " " + LIBELLES_TAUX[code] + " " + formatTaux(tauxHT(code)) + " € HT/h";
