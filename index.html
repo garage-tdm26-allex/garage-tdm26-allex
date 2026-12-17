@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="description" content="Garage TDM 26 Allex — Garage automobile, réparation &amp; entretien à Allex, dans la Drôme. Devis en ligne, rendez-vous et filtres huile, air, carburant et habitacle par véhicule." />
+<meta name="description" content="Garage TDM 26 Allex — Garage automobile, réparation &amp; entretien à Allex, dans la Drôme. Chiffrage de devis détaillé en ligne, rendez-vous et filtres huile, air, carburant et habitacle par véhicule." />
 <link rel="icon" href="data:," />
 <title>Garage TDM 26 Allex — Entretien, Réparation, Performance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -249,6 +249,52 @@
     .devis-resultat{position:static}
   }
   @media (max-width:560px){.devis-resultat{padding:24px 20px}}
+
+  /* ---------- Chiffrage détaillé : opérations ---------- */
+  .operations-grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .operation{
+    text-align:left;background:#0e0e12;border:1px solid #3a3a45;border-radius:12px;
+    color:var(--texte);font:inherit;padding:13px 15px;cursor:pointer;min-height:64px;
+    transition:border-color .12s ease,background .12s ease;
+  }
+  .operation:hover{border-color:var(--chrome-3)}
+  .operation:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .operation .op-nom{display:block;font-weight:700;font-size:1rem;line-height:1.25}
+  .operation .op-meta{display:block;color:var(--texte-3);font-size:.88rem;margin-top:3px}
+  .operation .op-etat{
+    display:inline-flex;align-items:center;gap:6px;margin-top:7px;
+    font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;font-size:.86rem;color:var(--texte-3);
+  }
+  .operation .op-case{
+    width:17px;height:17px;border-radius:5px;border:1.5px solid #55555f;
+    display:inline-grid;place-items:center;color:#fff;font-size:.78rem;line-height:1;
+  }
+  .operation[aria-pressed="true"]{
+    background:rgba(225,6,0,.13);border-color:var(--rouge);
+    box-shadow:inset 0 0 0 1px var(--rouge);
+  }
+  .operation[aria-pressed="true"] .op-etat{color:#ffb3ae}
+  .operation[aria-pressed="true"] .op-case{background:var(--rouge);border-color:var(--rouge)}
+  .operations-compteur{color:var(--texte-2);font-weight:600;margin:12px 0 0}
+  .operations-compteur strong{color:#fff}
+  .chiffrage-lignes{margin:0 0 8px;padding:0;list-style:none;border-top:1px solid var(--ligne)}
+  .chiffrage-ligne{padding:13px 2px;border-bottom:1px solid var(--ligne)}
+  .chiffrage-ligne .cl-tete{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+  .chiffrage-ligne .cl-nom{font-weight:700;color:#fff}
+  .chiffrage-ligne .cl-total{font-weight:700;color:#fff;white-space:nowrap}
+  .chiffrage-ligne .cl-detail{color:var(--texte-2);font-size:.94rem;margin-top:3px}
+  .chiffrage-ligne.deduction .cl-nom,.chiffrage-ligne.deduction .cl-total{color:#7ee2ae}
+  .chiffrage-actions{display:grid;gap:10px;margin-top:4px}
+  .chiffrage-actions .btn{width:100%}
+  .chiffrage-actions .deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .devis-envoi-etat{margin:12px 0 0;text-align:center;font-size:.95rem;color:var(--texte-2);min-height:1.2em}
+  .devis-envoi-etat.ok{color:#7ee2ae}
+  .devis-envoi-etat.echec{color:#ffcf7d}
+  @media (max-width:560px){
+    .operations-grille{grid-template-columns:1fr}
+    .chiffrage-actions .deux{grid-template-columns:1fr}
+  }
 
   /* ---------- Champ plaque d'immatriculation ---------- */
   .champ input[type="text"].plaque{
@@ -498,6 +544,12 @@
     box-shadow:inset 0 1px 0 #fff;
   }
   .confirmation .transmission{color:#ffe1a8;font-size:.97rem;margin:20px 0 0}
+  .confirmation.echec{background:linear-gradient(165deg,#241c10,#151009);border-color:#6b4d14}
+  .confirmation.echec .confirmation-icone{background:rgba(255,176,32,.14);border-color:var(--alerte);color:var(--alerte)}
+  .confirmation.echec .recap{border-top-color:#4a3a18}
+  .confirmation.echec .recap li{border-bottom-color:#4a3a18}
+  .btn[disabled]{opacity:.65;cursor:wait;transform:none}
+  .devis-transmission{margin:14px 0 0;text-align:center;color:var(--texte-3);font-size:.93rem}
   @media (max-width:900px){.rdv-grille{grid-template-columns:1fr;gap:36px}}
   @media (max-width:560px){
     .formulaire,.confirmation{padding:24px 20px}
@@ -554,7 +606,7 @@
     <nav class="nav-liens" aria-label="Navigation principale">
       <a href="#accueil">Accueil</a>
       <a href="#services">Services</a>
-      <a href="#devis">Devis en ligne</a>
+      <a href="#devis">Chiffrage</a>
       <a href="#filtres">Filtres</a>
       <a href="#pourquoi-nous">Pourquoi nous</a>
       <a href="#contact">Contact</a>
@@ -614,13 +666,17 @@
     </div>
   </section>
 
-  <!-- ============ DEVIS EN LIGNE ============ -->
+  <!-- ============ CHIFFRAGE / DEVIS EN LIGNE ============ -->
   <section id="devis">
     <div class="conteneur">
       <div class="section-tete">
-        <p class="sur">Devis en ligne</p>
-        <h2>Estimez le prix de votre réparation</h2>
-        <p>Renseignez votre plaque, votre véhicule et la prestation souhaitée&nbsp;: vous obtenez immédiatement une estimation en fourchette, pièces et main-d’œuvre détaillées.</p>
+        <p class="sur">Chiffrage en ligne</p>
+        <h2>Chiffrez votre réparation, ligne par ligne</h2>
+        <p>Renseignez votre véhicule, cochez une ou plusieurs opérations&nbsp;: le site calcule immédiatement
+        votre devis détaillé — pièces estimées, temps de main-d’œuvre barémé indicatif,
+        taux horaire atelier de <strong id="taux-horaire-affiche">60&nbsp;€ HT / h</strong>, TVA et total HT/TTC.
+        Quand des opérations se recouvrent (roues déjà démontées, vidange incluse dans la révision…),
+        le démontage commun est déduit.</p>
       </div>
       <div class="devis-grille">
         <form class="formulaire" id="formulaire-devis" novalidate>
@@ -666,32 +722,56 @@
               <input type="number" id="devis-annee" inputmode="numeric" min="1990" max="2027" placeholder="Ex. 2019" required />
             </div>
           </div>
-          <div class="champ">
-            <label for="devis-prestation">Prestation</label>
-            <select id="devis-prestation" required></select>
+          <fieldset class="champ" style="border:none;margin:0 0 20px;padding:0">
+            <legend class="champ-legende">Opérations à chiffrer <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(plusieurs choix possibles)</span></legend>
+            <div class="operations-grille" id="operations-grille"></div>
+            <p class="operations-compteur" id="operations-compteur" aria-live="polite"></p>
+          </fieldset>
+          <div class="deux-colonnes">
+            <div class="champ">
+              <label for="devis-nom">Nom <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(pour l’envoi au garage)</span></label>
+              <input type="text" id="devis-nom" autocomplete="name" placeholder="Votre nom" />
+            </div>
+            <div class="champ">
+              <label for="devis-telephone">Téléphone <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(pour l’envoi au garage)</span></label>
+              <input type="tel" id="devis-telephone" autocomplete="tel" placeholder="06 00 00 00 00" />
+            </div>
           </div>
-          <button type="submit" class="btn btn-rouge btn-envoyer">Calculer mon devis</button>
-          <p class="form-note">Estimation immédiate, sans engagement.</p>
+          <button type="submit" class="btn btn-rouge btn-envoyer" id="btn-calculer-devis">Calculer mon chiffrage</button>
+          <p class="form-note">Chiffrage immédiat, gratuit et sans engagement.</p>
         </form>
 
         <div class="devis-resultat" id="devis-resultat" aria-live="polite">
           <p class="attente" id="devis-attente">
-            <strong>Votre estimation s’affichera ici.</strong><br />
-            Remplissez le formulaire : le prix estimé, le détail pièces et main-d’œuvre
-            et la durée d’intervention apparaîtront instantanément.
+            <strong>Votre chiffrage détaillé s’affichera ici.</strong><br />
+            Choisissez votre véhicule et vos opérations : chaque ligne indiquera les pièces estimées,
+            le temps barémé et la main-d’œuvre, puis le total HT, la TVA et le total TTC.
           </p>
           <div id="devis-contenu" style="display:none">
-            <p class="devis-prix-libelle">Prix estimé</p>
+            <p class="devis-prix-libelle">Total estimé TTC</p>
             <p class="devis-prix" id="devis-prix"></p>
             <p class="devis-vehicule" id="devis-vehicule"></p>
+            <ul class="chiffrage-lignes" id="chiffrage-lignes"></ul>
             <ul class="devis-detail" id="devis-detail"></ul>
             <p class="devis-mention">
-              <strong>Prix indicatif</strong> — devis confirmé au garage après contrôle du véhicule.
-              Le tarif définitif dépend de la référence exacte des pièces et de l’état du véhicule.
+              <strong>Chiffrage indicatif</strong> — devis confirmé au garage après identification du véhicule
+              par plaque d’immatriculation et contrôle. Les pièces sont estimées en fourchette selon les
+              références possibles et les temps sont des temps barémés indicatifs&nbsp;: le tarif définitif
+              dépend de la référence exacte des pièces et de l’état du véhicule.
             </p>
-            <button type="button" class="btn btn-rouge btn-envoyer" id="btn-rdv-devis">
-              Prendre rendez-vous avec ce devis
-            </button>
+            <div class="chiffrage-actions">
+              <button type="button" class="btn btn-rouge" id="btn-envoyer-chiffrage">
+                Envoyer ce chiffrage au garage
+              </button>
+              <button type="button" class="btn btn-chrome" id="btn-rdv-devis">
+                Prendre rendez-vous avec ce chiffrage
+              </button>
+              <div class="deux">
+                <button type="button" class="btn btn-contour" id="btn-copier-chiffrage">Copier le devis</button>
+                <button type="button" class="btn btn-contour" id="btn-telecharger-chiffrage">Télécharger le devis</button>
+              </div>
+            </div>
+            <p class="devis-envoi-etat" id="devis-envoi-etat" aria-live="polite"></p>
           </div>
           <p class="devis-incompatible" id="devis-incompatible" role="status"></p>
         </div>
@@ -932,18 +1012,19 @@
               <textarea id="message" name="message" placeholder="Décrivez votre besoin : bruit, voyant allumé, échéance…"></textarea>
             </div>
 
-            <button type="submit" class="btn btn-rouge btn-envoyer">Envoyer ma demande</button>
-            <p class="form-note">Le garage confirme chaque rendez-vous par téléphone.</p>
+            <button type="submit" class="btn btn-rouge btn-envoyer" id="btn-envoyer-rdv">Envoyer ma demande</button>
+            <p class="form-note">Votre demande est envoyée directement au garage par email. Le garage confirme ensuite chaque rendez-vous par téléphone.</p>
           </form>
 
           <div class="confirmation" id="confirmation" tabindex="-1" aria-live="polite">
-            <div class="confirmation-icone">
+            <div class="confirmation-icone" id="confirmation-icone">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
             </div>
-            <h3>Votre demande est prête&nbsp;!</h3>
+            <h3 id="confirmation-titre">Votre demande est prête&nbsp;!</h3>
             <p class="intro" id="confirmation-intro"></p>
             <ul class="recap" id="recap"></ul>
             <div class="confirmation-actions">
+              <button type="button" class="btn btn-rouge" id="btn-reessayer" style="display:none">Réessayer l’envoi</button>
               <button type="button" class="btn btn-chrome" id="btn-copier">Copier ma demande</button>
               <button type="button" class="btn btn-contour" id="btn-telecharger">Télécharger le récapitulatif</button>
               <button type="button" class="btn btn-contour" id="btn-autre">Autre demande</button>
@@ -1104,40 +1185,130 @@
   var majPlaqueDevis = brancherPlaque("devis-plaque", "devis-plaque-etat");
   var majPlaqueRdv = brancherPlaque("plaque", "plaque-etat");
 
-  /* ---------------- Devis en ligne ---------------- */
-  // Prix d'exemple du marché français, facilement modifiables :
-  // pièces et main-d'œuvre en fourchettes [min, max] en euros TTC.
-  var PRESTATIONS_DEVIS = [
-    { id: "vidange", nom: "Vidange", pieces: [45, 75], mo: [35, 55], duree: "environ 45 min", rdv: "Vidange", thermique: true },
-    { id: "revision", nom: "Révision", pieces: [90, 160], mo: [70, 110], duree: "environ 1 h 30", rdv: "Révision" },
-    { id: "plaquettes", nom: "Plaquettes de frein", pieces: [45, 90], mo: [50, 80], duree: "environ 1 h", rdv: "Freinage" },
-    { id: "disques", nom: "Disques de frein (avec plaquettes)", pieces: [110, 200], mo: [70, 110], duree: "environ 1 h 30", rdv: "Freinage" },
-    { id: "distribution", nom: "Distribution (kit complet)", pieces: [180, 320], mo: [220, 380], duree: "une journée", rdv: "Autre", thermique: true },
-    { id: "embrayage", nom: "Embrayage", pieces: [250, 450], mo: [300, 500], duree: "une journée", rdv: "Autre", thermique: true },
-    { id: "amortisseurs", nom: "Amortisseurs (la paire)", pieces: [160, 300], mo: [120, 200], duree: "environ 2 h", rdv: "Autre" },
-    { id: "batterie", nom: "Batterie", pieces: [90, 170], mo: [20, 40], duree: "environ 30 min", rdv: "Autre" },
-    { id: "climatisation", nom: "Climatisation (recharge)", pieces: [40, 70], mo: [40, 60], duree: "environ 1 h", rdv: "Climatisation" },
-    { id: "diagnostic", nom: "Diagnostic électronique", pieces: [0, 0], mo: [40, 70], duree: "environ 45 min", rdv: "Diagnostic" }
+  /* ---------------- Chiffrage détaillé (devis en ligne) ---------------- */
+  /* ================================================================
+     TARIFS DU GARAGE — À MODIFIER ICI, TOUT EST AU MÊME ENDROIT
+     ----------------------------------------------------------------
+     TAUX_HORAIRE_HT : taux horaire atelier en € HT (TVA 20 % en plus).
+       Ex. 60 € HT = 72 € TTC de l'heure.
+     OPERATIONS : pour chaque opération,
+       pieces = fourchette estimée des pièces en € HT [mini, maxi],
+       temps  = temps de main-d'œuvre barémé indicatif, en heures
+                (0,75 = 45 min, 1,5 = 1 h 30, 4,5 = 4 h 30…).
+     RECOUVREMENTS : déductions quand deux opérations partagent un
+       démontage (temps en heures déduit, pieces:true = les pièces de
+       la 2e opération sont déjà comprises dans la 1re).
+     ================================================================ */
+  var TAUX_HORAIRE_HT = 60;
+  var TAUX_TVA = 0.20;
+  var OPERATIONS = [
+    { id: "vidange", nom: "Vidange (huile + filtre à huile)", pieces: [50, 80], temps: 0.75, rdv: "Vidange", thermique: true, note: "Huile adaptée à votre moteur" },
+    { id: "revision", nom: "Révision complète", pieces: [95, 165], temps: 1.5, rdv: "Révision", note: "Vidange + filtres + contrôles" },
+    { id: "filtre-air", nom: "Filtre à air moteur", pieces: [18, 32], temps: 0.3, rdv: "Révision", thermique: true },
+    { id: "filtre-habitacle", nom: "Filtre d’habitacle", pieces: [20, 38], temps: 0.4, rdv: "Révision", note: "Charbon actif selon version" },
+    { id: "filtre-carburant", nom: "Filtre à carburant", pieces: [30, 65], temps: 0.6, rdv: "Révision", thermique: true, note: "Surtout diesel" },
+    { id: "plaquettes-av", nom: "Plaquettes de frein avant", pieces: [45, 85], temps: 1, rdv: "Freinage" },
+    { id: "disques-av", nom: "Disques + plaquettes avant", pieces: [130, 230], temps: 1.5, rdv: "Freinage" },
+    { id: "plaquettes-ar", nom: "Plaquettes de frein arrière", pieces: [40, 75], temps: 1, rdv: "Freinage", note: "Frein de parking électrique : à confirmer" },
+    { id: "liquide-frein", nom: "Liquide de frein (remplacement)", pieces: [15, 25], temps: 0.75, rdv: "Freinage" },
+    { id: "distribution", nom: "Distribution (kit + pompe à eau)", pieces: [220, 380], temps: 4.5, rdv: "Autre", thermique: true, note: "Immobilisation : une journée" },
+    { id: "courroie-accessoire", nom: "Courroie d’accessoire (kit)", pieces: [45, 95], temps: 1, rdv: "Autre", thermique: true },
+    { id: "embrayage", nom: "Embrayage (kit complet)", pieces: [280, 480], temps: 5, rdv: "Autre", thermique: true, note: "Volant moteur bi-masse non compris" },
+    { id: "amortisseurs-av", nom: "Amortisseurs avant (la paire)", pieces: [180, 320], temps: 2, rdv: "Autre", note: "Géométrie conseillée ensuite" },
+    { id: "amortisseurs-ar", nom: "Amortisseurs arrière (la paire)", pieces: [130, 240], temps: 1.5, rdv: "Autre" },
+    { id: "geometrie", nom: "Géométrie / parallélisme", pieces: [0, 0], temps: 0.8, rdv: "Autre" },
+    { id: "batterie", nom: "Batterie", pieces: [85, 165], temps: 0.4, rdv: "Autre", note: "Stop & Start (AGM/EFB) : haut de fourchette" },
+    { id: "climatisation", nom: "Climatisation (recharge)", pieces: [35, 65], temps: 0.8, rdv: "Climatisation", note: "Gaz et consommables compris" },
+    { id: "bougies", nom: "Bougies d’allumage", pieces: [45, 110], temps: 0.8, rdv: "Révision", thermique: true, note: "Essence / hybride essence" },
+    { id: "diagnostic", nom: "Diagnostic électronique", pieces: [0, 0], temps: 0.75, rdv: "Diagnostic", note: "Lecture défauts + recherche de panne" }
+  ];
+  var RECOUVREMENTS = [
+    { si: ["revision", "vidange"], deduit: "vidange", pieces: true, temps: 0.75, libelle: "Vidange déjà comprise dans la révision" },
+    { si: ["revision", "filtre-air"], deduit: "filtre-air", pieces: true, temps: 0.2, libelle: "Filtre à air déjà compris dans la révision" },
+    { si: ["revision", "filtre-habitacle"], deduit: "filtre-habitacle", pieces: true, temps: 0.3, libelle: "Filtre d’habitacle déjà compris dans la révision" },
+    { si: ["revision", "filtre-carburant"], deduit: "filtre-carburant", pieces: false, temps: 0.3, libelle: "Démontage commun révision + filtre carburant" },
+    { si: ["disques-av", "plaquettes-av"], deduit: "plaquettes-av", pieces: true, temps: 1, libelle: "Plaquettes avant déjà comprises avec les disques" },
+    { si: ["amortisseurs-av", "plaquettes-av"], temps: 0.3, libelle: "Roues avant déjà démontées (amortisseurs + freinage)" },
+    { si: ["amortisseurs-av", "disques-av"], temps: 0.3, libelle: "Roues avant déjà démontées (amortisseurs + freinage)" },
+    { si: ["distribution", "courroie-accessoire"], temps: 0.6, libelle: "Démontage commun distribution + courroie d’accessoire" },
+    { si: ["liquide-frein", "plaquettes-av"], temps: 0.25, libelle: "Purge facilitée, freinage déjà ouvert" },
+    { si: ["liquide-frein", "disques-av"], temps: 0.25, libelle: "Purge facilitée, freinage déjà ouvert" },
+    { si: ["batterie", "diagnostic"], temps: 0.25, libelle: "Contrôle commun batterie + diagnostic" }
   ];
   var MARQUES_PREMIUM = ["audi", "bmw", "mercedes", "mercedes-benz", "porsche", "land rover", "jaguar", "tesla", "volvo", "lexus", "mini"];
 
-  var selectDevis = document.getElementById("devis-prestation");
-  selectDevis.innerHTML = '<option value="">— Choisissez une prestation —</option>' +
-    PRESTATIONS_DEVIS.map(function (p) {
-      return '<option value="' + p.id + '">' + p.nom + "</option>";
-    }).join("");
+  document.getElementById("taux-horaire-affiche").textContent =
+    TAUX_HORAIRE_HT + " € HT / h (" + Math.round(TAUX_HORAIRE_HT * (1 + TAUX_TVA)) + " € TTC)";
 
+  var operationsChoisies = {};
+  var grilleOperations = document.getElementById("operations-grille");
+  var compteurOperations = document.getElementById("operations-compteur");
   var dernierDevis = null;
+  var recalculAuto = false;
 
-  function euros(n) {
-    return Math.round(n / 5) * 5 + " €";
+  function eurosHT(n) { return Math.round(n) + " € HT"; }
+  function eurosTTC(n) { return Math.round(n) + " € TTC"; }
+  function fourchetteHT(bas, haut) {
+    return Math.round(bas) === Math.round(haut) ? eurosHT(bas) : Math.round(bas) + " – " + Math.round(haut) + " € HT";
   }
-  function fourchette(bas, haut) {
-    return bas === haut ? euros(bas) : euros(bas) + " – " + euros(haut);
+  function fourchetteTTC(bas, haut) {
+    return Math.round(bas) === Math.round(haut) ? eurosTTC(bas) : Math.round(bas) + " – " + Math.round(haut) + " € TTC";
   }
+  function heures(t) {
+    var h = Math.floor(t), m = Math.round((t - h) * 60);
+    if (m === 60) { h += 1; m = 0; }
+    if (!h) return m + " min";
+    return h + " h" + (m ? " " + String(m).padStart(2, "0") : "");
+  }
+  function operationParId(id) {
+    return OPERATIONS.filter(function (o) { return o.id === id; })[0];
+  }
+  function majCompteurOperations() {
+    var n = Object.keys(operationsChoisies).length;
+    compteurOperations.innerHTML = n
+      ? "<strong>" + n + (n > 1 ? " opérations choisies" : " opération choisie") + "</strong> — cliquez sur « Calculer mon chiffrage »."
+      : "Choisissez au moins une opération.";
+    document.getElementById("btn-calculer-devis").textContent =
+      n ? "Calculer mon chiffrage (" + n + ")" : "Calculer mon chiffrage";
+  }
+  OPERATIONS.forEach(function (op) {
+    var desTTC = Math.round((op.pieces[0] + op.temps * TAUX_HORAIRE_HT) * (1 + TAUX_TVA) / 5) * 5;
+    var bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "operation";
+    bouton.setAttribute("aria-pressed", "false");
+    bouton.innerHTML =
+      '<span class="op-nom"></span>' +
+      '<span class="op-meta">' + heures(op.temps) + " de main-d’œuvre · dès " + desTTC + " € TTC" +
+      (op.note ? " · " + op.note : "") + "</span>" +
+      '<span class="op-etat"><span class="op-case" aria-hidden="true"></span><span class="op-etat-texte">Ajouter</span></span>';
+    bouton.querySelector(".op-nom").textContent = op.nom;
+    bouton.addEventListener("click", function () {
+      if (operationsChoisies[op.id]) {
+        delete operationsChoisies[op.id];
+        bouton.setAttribute("aria-pressed", "false");
+        bouton.querySelector(".op-case").textContent = "";
+        bouton.querySelector(".op-etat-texte").textContent = "Ajouter";
+      } else {
+        operationsChoisies[op.id] = true;
+        bouton.setAttribute("aria-pressed", "true");
+        bouton.querySelector(".op-case").textContent = "✓";
+        bouton.querySelector(".op-etat-texte").textContent = "Choisie";
+      }
+      majCompteurOperations();
+      if (dernierDevis) {
+        recalculAuto = true;
+        document.getElementById("formulaire-devis").dispatchEvent(
+          new Event("submit", { bubbles: true, cancelable: true }));
+      }
+    });
+    grilleOperations.appendChild(bouton);
+  });
+  majCompteurOperations();
 
   document.getElementById("formulaire-devis").addEventListener("submit", function (e) {
     e.preventDefault();
+    var auto = recalculAuto; recalculAuto = false;
     var erreurDevis = document.getElementById("erreur-devis");
     erreurDevis.classList.remove("visible");
 
@@ -1148,17 +1319,18 @@
     var modele = document.getElementById("devis-modele").value.trim();
     var motorisation = document.getElementById("devis-motorisation").value;
     var annee = Number(document.getElementById("devis-annee").value);
-    var prestation = PRESTATIONS_DEVIS.filter(function (p) { return p.id === selectDevis.value; })[0];
+    var choisies = OPERATIONS.filter(function (o) { return operationsChoisies[o.id]; });
 
     var manquants = [];
     if (!marque) manquants.push("la marque");
     if (!modele) manquants.push("le modèle");
     if (!motorisation) manquants.push("la motorisation");
     if (!annee || annee < 1990 || annee > 2027) manquants.push("une année valide");
-    if (!prestation) manquants.push("la prestation");
+    if (!choisies.length) manquants.push("au moins une opération");
     if (manquants.length) {
-      erreurDevis.textContent = "Il manque : " + manquants.join(", ") + " pour calculer votre devis.";
+      erreurDevis.textContent = "Il manque : " + manquants.join(", ") + " pour calculer votre chiffrage.";
       erreurDevis.classList.add("visible");
+      if (!auto) erreurDevis.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
 
@@ -1167,11 +1339,15 @@
     var incompatible = document.getElementById("devis-incompatible");
     attente.style.display = "none";
 
-    if (prestation.thermique && motorisation === "Électrique") {
+    var incompatibles = choisies.filter(function (o) {
+      return o.thermique && motorisation === "Électrique";
+    });
+    if (incompatibles.length) {
       contenu.style.display = "none";
       incompatible.textContent =
-        "La prestation « " + prestation.nom + " » ne concerne pas les véhicules électriques. " +
-        "Choisissez une autre prestation, ou contactez le garage pour un conseil personnalisé.";
+        "Ces opérations ne concernent pas les véhicules électriques : " +
+        incompatibles.map(function (o) { return o.nom; }).join(", ") +
+        ". Retirez-les de votre sélection, ou contactez le garage pour un conseil personnalisé.";
       incompatible.classList.add("visible");
       dernierDevis = null;
       return;
@@ -1179,41 +1355,133 @@
     incompatible.classList.remove("visible");
     contenu.style.display = "block";
 
-    // Ajustements indicatifs selon le véhicule.
-    var facteurPieces = 1, facteurMo = 1;
-    if (MARQUES_PREMIUM.indexOf(marque.toLowerCase()) !== -1) { facteurPieces = 1.3; facteurMo = 1.15; }
-    if (motorisation === "Diesel" && (prestation.id === "vidange" || prestation.id === "revision")) facteurPieces *= 1.1;
-    if (annee <= 2014) facteurMo *= 1.1;
+    // Ajustements indicatifs selon le véhicule (transparents, appliqués aux pièces).
+    var facteurPieces = 1, facteurTemps = 1, ajustements = [];
+    if (MARQUES_PREMIUM.indexOf(marque.toLowerCase()) !== -1) {
+      facteurPieces = 1.25; facteurTemps = 1.1;
+      ajustements.push("marque premium : pièces +25 %, temps +10 %");
+    }
+    if (annee <= 2014) { facteurTemps *= 1.1; ajustements.push("véhicule de " + annee + " : temps +10 % (démontages plus longs)"); }
 
-    var pieces = [prestation.pieces[0] * facteurPieces, prestation.pieces[1] * facteurPieces];
-    var mo = [prestation.mo[0] * facteurMo, prestation.mo[1] * facteurMo];
-    var total = [pieces[0] + mo[0], pieces[1] + mo[1]];
+    var lignes = choisies.map(function (op) {
+      var fp = facteurPieces;
+      if (motorisation === "Diesel" && (op.id === "vidange" || op.id === "revision")) fp *= 1.1;
+      if (motorisation === "Électrique" && op.id === "revision") fp *= 0.5;
+      var pieces = [op.pieces[0] * fp, op.pieces[1] * fp];
+      var temps = Math.round(op.temps * facteurTemps * 20) / 20;
+      return { op: op, pieces: pieces, temps: temps, mo: temps * TAUX_HORAIRE_HT };
+    });
+    function ligneParId(id) {
+      return lignes.filter(function (l) { return l.op.id === id; })[0];
+    }
+
+    // Déductions pour démontages communs / opérations déjà comprises.
+    var deductions = [];
+    var dejaDeduit = {};
+    RECOUVREMENTS.forEach(function (r) {
+      if (!operationsChoisies[r.si[0]] || !operationsChoisies[r.si[1]]) return;
+      if (r.deduit && dejaDeduit[r.deduit]) return;
+      var piecesDed = [0, 0], tempsDed = r.temps;
+      if (r.pieces && r.deduit) {
+        var l = ligneParId(r.deduit);
+        if (l) { piecesDed = l.pieces.slice(); tempsDed = Math.min(tempsDed, l.temps); }
+        dejaDeduit[r.deduit] = true;
+      }
+      deductions.push({ libelle: r.libelle, pieces: piecesDed, temps: tempsDed, mo: tempsDed * TAUX_HORAIRE_HT });
+    });
+
+    var piecesHT = [0, 0], tempsTotal = 0;
+    lignes.forEach(function (l) {
+      piecesHT[0] += l.pieces[0]; piecesHT[1] += l.pieces[1]; tempsTotal += l.temps;
+    });
+    deductions.forEach(function (d) {
+      piecesHT[0] -= d.pieces[0]; piecesHT[1] -= d.pieces[1]; tempsTotal -= d.temps;
+    });
+    piecesHT = [Math.max(0, piecesHT[0]), Math.max(0, piecesHT[1])];
+    tempsTotal = Math.max(0, Math.round(tempsTotal * 20) / 20);
+    var moHT = tempsTotal * TAUX_HORAIRE_HT;
+    var totalHT = [piecesHT[0] + moHT, piecesHT[1] + moHT];
+    var tva = [totalHT[0] * TAUX_TVA, totalHT[1] * TAUX_TVA];
+    var totalTTC = [totalHT[0] + tva[0], totalHT[1] + tva[1]];
     var vehicule = marque + " " + modele + " " + motorisation + " (" + annee + ")";
 
     document.getElementById("devis-prix").innerHTML =
-      euros(total[0]) + " <span>–</span> " + euros(total[1]);
+      Math.round(totalTTC[0]) + " € <span>–</span> " + Math.round(totalTTC[1]) + " €";
     document.getElementById("devis-vehicule").textContent =
-      prestation.nom + " · " + vehicule + (plaqueDevis ? " · " + plaqueDevis : "");
+      vehicule + (plaqueDevis ? " · " + plaqueDevis : "") + " · " +
+      choisies.length + (choisies.length > 1 ? " opérations" : " opération");
+
+    var zoneLignes = document.getElementById("chiffrage-lignes");
+    zoneLignes.innerHTML = "";
+    lignes.forEach(function (l) {
+      var li = document.createElement("li");
+      li.className = "chiffrage-ligne";
+      li.innerHTML =
+        '<div class="cl-tete"><span class="cl-nom"></span><span class="cl-total">' +
+        fourchetteHT(l.pieces[0] + l.mo, l.pieces[1] + l.mo) + "</span></div>" +
+        '<div class="cl-detail">Pièces ' + (l.pieces[1] ? fourchetteHT(l.pieces[0], l.pieces[1]) : "—") +
+        " · Main-d’œuvre " + heures(l.temps) + " × " + TAUX_HORAIRE_HT + " € HT/h = " + eurosHT(l.mo) + "</div>";
+      li.querySelector(".cl-nom").textContent = l.op.nom;
+      zoneLignes.appendChild(li);
+    });
+    deductions.forEach(function (d) {
+      var li = document.createElement("li");
+      li.className = "chiffrage-ligne deduction";
+      li.innerHTML =
+        '<div class="cl-tete"><span class="cl-nom"></span><span class="cl-total">− ' +
+        fourchetteHT(d.pieces[0] + d.mo, d.pieces[1] + d.mo) + "</span></div>" +
+        '<div class="cl-detail">Déduction démontage commun : − ' + heures(d.temps) + " de main-d’œuvre" +
+        (d.pieces[1] ? " et pièces déjà comprises (− " + fourchetteHT(d.pieces[0], d.pieces[1]) + ")" : "") + "</div>";
+      li.querySelector(".cl-nom").textContent = d.libelle;
+      zoneLignes.appendChild(li);
+    });
+
     document.getElementById("devis-detail").innerHTML =
       (plaqueDevis ? "<li><span class=\"cle\">Plaque d’immatriculation</span><span class=\"val\">" + plaqueDevis + "</span></li>" : "") +
-      "<li><span class=\"cle\">Pièces</span><span class=\"val\">" +
-        (pieces[1] === 0 ? "—" : fourchette(pieces[0], pieces[1])) + "</span></li>" +
-      "<li><span class=\"cle\">Main-d’œuvre</span><span class=\"val\">" + fourchette(mo[0], mo[1]) + "</span></li>" +
-      "<li><span class=\"cle\">Durée d’intervention estimée</span><span class=\"val\">" + prestation.duree + "</span></li>" +
-      "<li class=\"total\"><span class=\"cle\">Total estimé TTC</span><span class=\"val\">" + fourchette(total[0], total[1]) + "</span></li>";
+      "<li><span class=\"cle\">Pièces (total)</span><span class=\"val\">" + fourchetteHT(piecesHT[0], piecesHT[1]) + "</span></li>" +
+      "<li><span class=\"cle\">Main-d’œuvre (" + heures(tempsTotal) + " × " + TAUX_HORAIRE_HT + " € HT/h)</span><span class=\"val\">" + eurosHT(moHT) + "</span></li>" +
+      "<li><span class=\"cle\">Total HT</span><span class=\"val\">" + fourchetteHT(totalHT[0], totalHT[1]) + "</span></li>" +
+      "<li><span class=\"cle\">TVA (20 %)</span><span class=\"val\">" + fourchetteHT(tva[0], tva[1]).replace(" HT", "") + "</span></li>" +
+      "<li class=\"total\"><span class=\"cle\">Total TTC estimé</span><span class=\"val\">" + fourchetteTTC(totalTTC[0], totalTTC[1]) + "</span></li>" +
+      "<li><span class=\"cle\">Durée d’intervention estimée</span><span class=\"val\">" +
+        (tempsTotal >= 4 ? "une journée" : heures(tempsTotal)) + "</span></li>" +
+      (ajustements.length
+        ? "<li><span class=\"cle\">Ajustements véhicule</span><span class=\"val\" style=\"white-space:normal;text-align:right\">" + ajustements.join(" ; ") + "</span></li>"
+        : "");
+
+    var texteLignes = lignes.map(function (l) {
+      return "- " + l.op.nom + " : pièces " + (l.pieces[1] ? fourchetteHT(l.pieces[0], l.pieces[1]) : "—") +
+        ", main-d’œuvre " + heures(l.temps) + " × " + TAUX_HORAIRE_HT + " € HT/h = " + eurosHT(l.mo) +
+        " → " + fourchetteHT(l.pieces[0] + l.mo, l.pieces[1] + l.mo);
+    });
+    deductions.forEach(function (d) {
+      texteLignes.push("- DÉDUCTION " + d.libelle + " : − " + heures(d.temps) +
+        (d.pieces[1] ? ", pièces déjà comprises − " + fourchetteHT(d.pieces[0], d.pieces[1]) : "") +
+        " → − " + fourchetteHT(d.pieces[0] + d.mo, d.pieces[1] + d.mo));
+    });
+    var texte =
+      "Chiffrage en ligne — Garage TDM 26 Allex (indicatif, à confirmer au garage après identification par plaque)\n" +
+      "Véhicule : " + vehicule + (plaqueDevis ? " — plaque " + plaqueDevis : "") + "\n" +
+      "Taux horaire atelier : " + TAUX_HORAIRE_HT + " € HT/h (" + Math.round(TAUX_HORAIRE_HT * (1 + TAUX_TVA)) + " € TTC/h), TVA 20 %\n" +
+      texteLignes.join("\n") + "\n" +
+      "Pièces (total) : " + fourchetteHT(piecesHT[0], piecesHT[1]) + "\n" +
+      "Main-d’œuvre : " + heures(tempsTotal) + " × " + TAUX_HORAIRE_HT + " € HT/h = " + eurosHT(moHT) + "\n" +
+      "Total HT : " + fourchetteHT(totalHT[0], totalHT[1]) + "\n" +
+      "TVA (20 %) : " + fourchetteHT(tva[0], tva[1]).replace(" HT", "") + "\n" +
+      "TOTAL TTC ESTIMÉ : " + fourchetteTTC(totalTTC[0], totalTTC[1]);
 
     dernierDevis = {
-      prestation: prestation,
+      prestation: { rdv: choisies[0].rdv },
+      operations: choisies.map(function (o) { return o.nom; }),
       vehicule: vehicule,
       plaque: plaqueDevis,
-      texte:
-        "Devis en ligne (prix indicatif, à confirmer au garage) : " + prestation.nom +
-        " pour " + vehicule + (plaqueDevis ? " (plaque " + plaqueDevis + ")" : "") + " — estimé " + fourchette(total[0], total[1]) +
-        " TTC (pièces " + (pieces[1] === 0 ? "—" : fourchette(pieces[0], pieces[1])) +
-        ", main-d’œuvre " + fourchette(mo[0], mo[1]) + ")."
+      totalTTC: totalTTC,
+      texte: texte
     };
+    var etat = document.getElementById("devis-envoi-etat");
+    etat.textContent = ""; etat.className = "devis-envoi-etat";
 
-    if (window.innerWidth <= 900) {
+    if (!auto && window.innerWidth <= 900) {
       document.getElementById("devis-resultat").scrollIntoView({ behavior: "smooth", block: "center" });
     }
   });
@@ -1225,8 +1493,89 @@
     document.getElementById("plaque").value =
       formaterPlaque(document.getElementById("devis-plaque").value) || dernierDevis.plaque || "";
     majPlaqueRdv();
+    var nomDevis = document.getElementById("devis-nom").value.trim();
+    var telDevis = document.getElementById("devis-telephone").value.trim();
+    if (nomDevis && !document.getElementById("nom").value.trim()) document.getElementById("nom").value = nomDevis;
+    if (telDevis && !document.getElementById("telephone").value.trim()) document.getElementById("telephone").value = telDevis;
     document.getElementById("message").value = dernierDevis.texte;
     document.getElementById("rendez-vous").scrollIntoView({ behavior: "smooth" });
+  });
+
+  var envoiChiffrageEnCours = false;
+  document.getElementById("btn-envoyer-chiffrage").addEventListener("click", function () {
+    if (!dernierDevis || envoiChiffrageEnCours) return;
+    var bouton = this;
+    var etat = document.getElementById("devis-envoi-etat");
+    var nom = document.getElementById("devis-nom").value.trim();
+    var telephone = document.getElementById("devis-telephone").value.trim();
+    if (!nom || !telephone) {
+      etat.textContent = "Ajoutez votre nom et votre téléphone dans le formulaire ci-dessus pour que le garage puisse vous recontacter, puis réessayez.";
+      etat.className = "devis-envoi-etat echec";
+      document.getElementById("devis-nom").focus();
+      document.getElementById("formulaire-devis").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    envoiChiffrageEnCours = true;
+    bouton.disabled = true;
+    bouton.textContent = "Envoi en cours…";
+    etat.textContent = ""; etat.className = "devis-envoi-etat";
+    envoyerAuGarage({
+      _subject: "Chiffrage en ligne — " + dernierDevis.operations.join(" + ") +
+        " — " + dernierDevis.vehicule + " — " + nom,
+      _template: "table",
+      _captcha: "false",
+      _honey: "",
+      "Nom": nom,
+      "Téléphone": telephone,
+      "Véhicule": dernierDevis.vehicule,
+      "Plaque d’immatriculation": dernierDevis.plaque || "Non renseignée",
+      "Opérations": dernierDevis.operations.join(", "),
+      "Chiffrage détaillé (indicatif)": dernierDevis.texte,
+      "Source": "Site garage-tdm26-allex.fr — chiffrage en ligne"
+    }).then(function () {
+      etat.textContent = "Chiffrage envoyé au garage ! Il vous recontactera au " + telephone + " pour confirmer le devis après identification par plaque.";
+      etat.className = "devis-envoi-etat ok";
+    }, function () {
+      etat.textContent = "L’envoi n’a pas abouti (connexion ou service indisponible). Réessayez, ou appelez le garage au 07 52 04 26 47 avec ce chiffrage (copie ou téléchargement ci-dessus).";
+      etat.className = "devis-envoi-etat echec";
+    }).then(function () {
+      envoiChiffrageEnCours = false;
+      bouton.disabled = false;
+      bouton.textContent = "Envoyer ce chiffrage au garage";
+    });
+  });
+
+  document.getElementById("btn-copier-chiffrage").addEventListener("click", function () {
+    if (!dernierDevis) return;
+    var bouton = this;
+    function fait() {
+      bouton.textContent = "Devis copié !";
+      setTimeout(function () { bouton.textContent = "Copier le devis"; }, 2600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(dernierDevis.texte).then(fait, fait);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = dernierDevis.texte;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (err) {}
+      document.body.removeChild(ta);
+      fait();
+    }
+  });
+
+  document.getElementById("btn-telecharger-chiffrage").addEventListener("click", function () {
+    if (!dernierDevis) return;
+    var blob = new Blob([dernierDevis.texte], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "chiffrage-tdm26-allex.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
   });
 
 
@@ -2123,10 +2472,74 @@
   majCreneaux();
 
   /* ---------------- Envoi de la demande ---------------- */
+  // Envoi automatique par email au garage via FormSubmit (service de formulaire
+  // sans serveur, adapté à l'hébergement statique GitHub Pages).
+  // L'adresse du garage est assemblée en deux morceaux pour ne pas l'afficher
+  // en clair dans la page ; elle n'apparaît nulle part à l'écran.
+  var POINT_ENVOI = "https://formsubmit.co/ajax/" + ["tdm-26", "26400.fr"].join("@");
   var formulaire = document.getElementById("formulaire-rdv");
   var erreur = document.getElementById("erreur-formulaire");
   var confirmation = document.getElementById("confirmation");
   var derniereDemande = "";
+  var derniereCharge = null;
+  var dernierNom = "";
+  var dernierTelephone = "";
+  var envoiEnCours = false;
+
+  function envoyerAuGarage(charge) {
+    var controleur = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 15000) : null;
+    return fetch(POINT_ENVOI, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(charge),
+      signal: controleur ? controleur.signal : undefined
+    }).then(function (reponse) {
+      if (minuteur) clearTimeout(minuteur);
+      return reponse.json().catch(function () { return {}; }).then(function (donnees) {
+        var ok = reponse.ok && (donnees.success === "true" || donnees.success === true);
+        if (!ok) throw new Error(donnees.message || "Envoi refusé");
+        return donnees;
+      });
+    }, function (err) {
+      if (minuteur) clearTimeout(minuteur);
+      throw err;
+    });
+  }
+
+  function afficherConfirmation(envoye) {
+    var titre = document.getElementById("confirmation-titre");
+    var intro = document.getElementById("confirmation-intro");
+    var transmission = document.getElementById("confirmation-transmission");
+    var icone = document.getElementById("confirmation-icone");
+    var btnReessayer = document.getElementById("btn-reessayer");
+    confirmation.classList.toggle("echec", !envoye);
+    if (envoye) {
+      icone.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      titre.textContent = "Demande envoyée au garage !";
+      intro.textContent =
+        "Merci " + dernierNom + " ! Votre demande de rendez-vous a bien été envoyée par email au garage TDM 26 Allex. " +
+        "Le garage vous confirmera le rendez-vous au " + dernierTelephone + ". Voici votre récapitulatif :";
+      transmission.textContent =
+        "Le rendez-vous est définitif une fois confirmé par le garage. " +
+        "En cas d’urgence, appelez le garage au 07 52 04 26 47.";
+      btnReessayer.style.display = "none";
+    } else {
+      icone.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5h.01"/><circle cx="12" cy="12" r="10"/></svg>';
+      titre.textContent = "L’envoi n’a pas abouti";
+      intro.textContent =
+        "Merci " + dernierNom + " ! Votre demande est prête, mais l’envoi automatique au garage n’a pas abouti " +
+        "(connexion ou service d’envoi indisponible). Elle n’est donc pas encore parvenue au garage.";
+      transmission.textContent =
+        "Pour finaliser, réessayez l’envoi ci-dessus, ou appelez le garage au 07 52 04 26 47 avec ce récapitulatif " +
+        "(copie ou téléchargement ci-dessus) : le rendez-vous est définitif une fois confirmé par le garage.";
+      btnReessayer.style.display = "";
+    }
+    formulaire.style.display = "none";
+    confirmation.classList.add("visible");
+    confirmation.focus({ preventScroll: true });
+    confirmation.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   function formaterDate(d) {
     return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -2134,6 +2547,7 @@
 
   formulaire.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (envoiEnCours) return;
     erreur.classList.remove("visible");
 
     var prestation = selectPrestation.value;
@@ -2197,23 +2611,68 @@
     var valeurs = document.querySelectorAll("#recap .val");
     lignes.forEach(function (l, i) { valeurs[i].textContent = l[1]; });
 
-    document.getElementById("confirmation-intro").textContent =
-      "Merci " + nom + " ! Voici le récapitulatif de votre demande de rendez-vous au garage TDM 26 Allex. " +
-      "Le garage vous confirmera le rendez-vous au " + telephone + ".";
-
-    document.getElementById("confirmation-transmission").textContent =
-      "Pour finaliser, appelez le garage au 07 52 04 26 47 avec ce récapitulatif (copie ou téléchargement ci-dessus) : " +
-      "le rendez-vous est définitif une fois confirmé par le garage.";
+    // Devis estimé en ligne, s'il a été repris dans cette demande.
+    var devisEstime = (dernierDevis && message.indexOf(dernierDevis.texte) !== -1)
+      ? dernierDevis.texte : "";
 
     derniereDemande =
       "Demande de rendez-vous — Garage TDM 26 Allex\n" +
       lignes.map(function (l) { return l[0] + " : " + l[1]; }).join("\n") +
+      (devisEstime ? "\nDevis estimé : " + devisEstime : "") +
       (fermeture ? "\nNote : date pendant la fermeture pour les fêtes (24 décembre au soir au 3 janvier inclus)." : "");
 
-    formulaire.style.display = "none";
-    confirmation.classList.add("visible");
-    confirmation.focus({ preventScroll: true });
-    confirmation.scrollIntoView({ behavior: "smooth", block: "center" });
+    dernierNom = nom;
+    dernierTelephone = telephone;
+    derniereCharge = {
+      _subject: "Nouveau rendez-vous site — " + prestation + " — " + dateTexte + " à " + creneauEl.value +
+        " — " + nom + " (" + reference + ")",
+      _template: "table",
+      _captcha: "false",
+      _honey: "",
+      "Référence": reference,
+      "Prestation": prestation,
+      "Jour souhaité": dateTexte,
+      "Créneau": creneauEl.value,
+      "Nom": nom,
+      "Téléphone": telephone,
+      "Véhicule": vehicule,
+      "Plaque d’immatriculation": plaque || "Non renseignée",
+      "Message": message || "—",
+      "Devis estimé (indicatif)": devisEstime || "Aucun devis en ligne joint",
+      "Source": "Site garage-tdm26-allex.fr — agenda en ligne"
+    };
+
+    var boutonEnvoi = document.getElementById("btn-envoyer-rdv");
+    envoiEnCours = true;
+    boutonEnvoi.disabled = true;
+    boutonEnvoi.textContent = "Envoi en cours…";
+
+    envoyerAuGarage(derniereCharge).then(function () {
+      afficherConfirmation(true);
+    }, function () {
+      afficherConfirmation(false);
+    }).then(function () {
+      envoiEnCours = false;
+      boutonEnvoi.disabled = false;
+      boutonEnvoi.textContent = "Envoyer ma demande";
+    });
+  });
+
+  document.getElementById("btn-reessayer").addEventListener("click", function () {
+    if (envoiEnCours || !derniereCharge) return;
+    var bouton = this;
+    envoiEnCours = true;
+    bouton.disabled = true;
+    bouton.textContent = "Envoi en cours…";
+    envoyerAuGarage(derniereCharge).then(function () {
+      afficherConfirmation(true);
+    }, function () {
+      afficherConfirmation(false);
+    }).then(function () {
+      envoiEnCours = false;
+      bouton.disabled = false;
+      bouton.textContent = "Réessayer l’envoi";
+    });
   });
 
   document.getElementById("btn-copier").addEventListener("click", function () {
@@ -2249,6 +2708,7 @@
 
   document.getElementById("btn-autre").addEventListener("click", function () {
     confirmation.classList.remove("visible");
+    confirmation.classList.remove("echec");
     formulaire.reset();
     majPlaqueRdv();
     majCreneaux();
