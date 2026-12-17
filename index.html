@@ -316,6 +316,133 @@
   .plaque-etat.attention{color:#ffcf7d}
 
 
+
+  /* ---------- Devis en ligne : parcours guidé 3 étapes ---------- */
+  #devis{scroll-margin-top:76px}
+  .parcours{width:min(920px,100%);margin-inline:auto;scroll-margin-top:84px}
+  .parcours-form{padding:34px}
+  .etapes-devis{
+    display:flex;gap:8px;margin:0 0 22px;padding:0;list-style:none;
+  }
+  .etapes-devis li{
+    flex:1 1 0;min-width:0;display:flex;align-items:center;gap:11px;position:relative;
+    padding:12px 14px;border:1px solid var(--ligne);border-radius:12px;
+    background:var(--noir-2);color:var(--texte-3);font-weight:600;
+  }
+  .etapes-devis .num{
+    flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.2rem;
+    border:2px solid #4a4a55;color:var(--texte-2);background:#0e0e12;
+  }
+  .etapes-devis .lib{line-height:1.2;min-width:0;overflow-wrap:break-word}
+  .etapes-devis .lib small{display:block;font-weight:500;font-size:.84rem;color:var(--texte-3)}
+  .etapes-devis li.actif{border-color:var(--rouge);color:#fff;background:rgba(225,6,0,.1)}
+  .etapes-devis li.actif .num{
+    background:linear-gradient(180deg,var(--rouge-vif),var(--rouge-sombre));
+    border-color:var(--rouge);color:#fff;
+  }
+  .etapes-devis li.fait{color:var(--texte-2);border-color:#3f5a4a}
+  .etapes-devis li.fait .num{border-color:var(--ok);color:#7ee2ae}
+  .etapes-devis button{
+    all:unset;display:flex;align-items:center;gap:11px;cursor:pointer;width:100%;
+  }
+  .etapes-devis button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
+  .panneau-etape[hidden]{display:none}
+  .panneau-titre{
+    margin:0 0 6px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-style:italic;
+    font-size:1.85rem;line-height:1.05;text-transform:uppercase;
+  }
+  .panneau-titre span{color:var(--rouge-vif)}
+  .panneau-intro{margin:0 0 24px;color:var(--texte-2)}
+  .plaque-wrap{position:relative;max-width:560px;margin:0 auto}
+  .champ input[type="text"].plaque.plaque-grande{
+    background:linear-gradient(90deg,#003a9e 0 46px,#ffffff 46px calc(100% - 46px),#003a9e calc(100% - 46px));
+    font-size:clamp(1.75rem,6vw,2.55rem);letter-spacing:.1em;
+    padding:16px 58px;border-radius:12px;
+  }
+  .plaque-bande{
+    position:absolute;top:0;bottom:0;width:46px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;color:#fff;pointer-events:none;
+    font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;
+  }
+  .plaque-bande.gauche{left:0}
+  .plaque-bande.droite{right:0}
+  .plaque-bande .etoiles{font-size:.62rem;letter-spacing:.18em;color:#ffd94d}
+  .plaque-bande .f{font-size:1.35rem}
+  .plaque-bande .dept{font-size:1.35rem}
+  .plaque-bande .dept-nom{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase}
+  .plaque-centre{text-align:center}
+  .plaque-centre .aide{max-width:560px;margin-inline:auto}
+  .vehicule-reconnu{
+    display:none;margin:0 0 20px;padding:14px 16px;border-radius:12px;
+    background:rgba(47,191,113,.1);border:1px solid rgba(47,191,113,.5);color:#c9f2dc;font-size:.98rem;
+  }
+  .vehicule-reconnu.visible{display:block}
+  .vehicule-reconnu strong{color:#fff}
+  .recap-vehicule{
+    display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;
+    background:#0e0e12;border:1px solid var(--ligne);border-radius:12px;
+    padding:14px 18px;margin:0 0 20px;font-weight:600;
+  }
+  .recap-vehicule .plaque-recap{
+    display:inline-block;background:#fff;color:#101014;border-radius:6px;
+    padding:2px 10px;font-weight:700;letter-spacing:.08em;margin-right:8px;
+    box-shadow:inset 8px 0 0 #003a9e,inset -8px 0 0 #003a9e;
+  }
+  .lien-modifier{
+    background:none;border:none;cursor:pointer;color:var(--chrome-1);font:inherit;
+    font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:8px 4px;min-height:40px;
+  }
+  .lien-modifier:hover{color:var(--rouge-vif)}
+  .recherche-prestation{margin-bottom:14px}
+  .categories-prestations{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px}
+  .cat-chip{
+    display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;
+    border-radius:999px;border:1px solid #3a3a45;background:#0e0e12;color:var(--texte);
+    font:inherit;font-weight:600;cursor:pointer;
+  }
+  .cat-chip:hover{border-color:var(--chrome-3)}
+  .cat-chip[aria-pressed="true"]{
+    background:linear-gradient(180deg,var(--rouge-vif),var(--rouge-sombre));
+    border-color:var(--rouge);color:#fff;
+  }
+  .cat-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .operation .op-prix{
+    display:block;margin-top:5px;font-family:"Barlow Condensed",sans-serif;
+    font-weight:700;font-size:1.28rem;line-height:1.1;color:#fff;
+  }
+  .operation .op-prix small{font-size:.82rem;font-weight:600;color:var(--texte-3);letter-spacing:.06em;text-transform:uppercase}
+  .operation .op-prix b{color:var(--rouge-vif);font-weight:700}
+  .operations-aucun{
+    display:none;border:1px dashed #3a3a45;border-radius:12px;padding:22px;
+    text-align:center;color:var(--texte-2);margin:0 0 6px;
+  }
+  .operations-aucun.visible{display:block}
+  .selection-resume{
+    margin:16px 0 0;padding:14px 16px;border-radius:12px;
+    background:rgba(225,6,0,.08);border:1px solid rgba(225,6,0,.4);color:var(--texte-2);font-size:.99rem;
+  }
+  .selection-resume strong{color:#fff}
+  .etape-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .etape-actions .btn{flex:1 1 210px}
+  .etape-actions .btn-retour{flex:0 1 190px}
+  .parcours .devis-resultat{
+    position:static;background:none;border:none;box-shadow:none;padding:0;
+  }
+  .devis-contact{margin-top:22px}
+  .devis-contact .champ{margin-bottom:16px}
+  @media (max-width:640px){
+    .parcours-form{padding:24px 18px}
+    .etapes-devis{gap:6px}
+    .etapes-devis li{padding:10px 6px}
+    .etapes-devis button{flex-direction:column;gap:6px;text-align:center;min-width:0}
+    .etapes-devis .num{width:32px;height:32px;font-size:1.05rem}
+    .etapes-devis .lib{font-size:.88rem}
+    .etapes-devis .lib small{display:none}
+    .champ input[type="text"].plaque.plaque-grande{padding:14px 52px;letter-spacing:.06em}
+    .etape-actions .btn,.etape-actions .btn-retour{flex:1 1 100%}
+  }
+
   /* ---------- Base filtres ---------- */
   .filtres{background:linear-gradient(180deg,var(--noir),var(--noir-2) 14%,var(--noir-2) 86%,var(--noir))}
   .filtres-outils{
@@ -612,7 +739,7 @@
     <nav class="nav-liens" aria-label="Navigation principale">
       <a href="#accueil">Accueil</a>
       <a href="#services">Services</a>
-      <a href="#devis">Chiffrage</a>
+      <a href="#devis">Devis en ligne</a>
       <a href="#filtres">Filtres</a>
       <a href="#pourquoi-nous">Pourquoi nous</a>
       <a href="#contact">Contact</a>
@@ -672,123 +799,221 @@
     </div>
   </section>
 
-  <!-- ============ CHIFFRAGE / DEVIS EN LIGNE ============ -->
+  <!-- ============ DEVIS EN LIGNE : PARCOURS GUIDÉ 3 ÉTAPES ============ -->
   <section id="devis">
     <div class="conteneur">
       <div class="section-tete">
-        <p class="sur">Chiffrage en ligne</p>
-        <h2>Chiffrez votre réparation, ligne par ligne</h2>
-        <p>Renseignez votre véhicule, cochez une ou plusieurs opérations&nbsp;: le site calcule immédiatement
-        votre devis détaillé — pièces estimées, temps de main-d’œuvre barémé indicatif,
-        taux horaires atelier <strong id="taux-horaire-affiche">T1 mécanique courante&nbsp;: 67,65&nbsp;€ HT/h · T2 mécanique complexe&nbsp;: 74,68&nbsp;€ HT/h · T3 diagnostic / électronique&nbsp;: 105&nbsp;€ HT/h</strong>, TVA et total HT/TTC.
-        Quand des opérations se recouvrent (roues déjà démontées, vidange incluse dans la révision…),
-        le démontage commun est déduit. Prix pièces indicatifs, établis à partir des tarifs publics
-        Oscaro relevés le 17 décembre 2026 sur des véhicules courants (Peugeot 208, Renault Clio…),
-        en marques équipementiers.</p>
+        <p class="sur">Devis en ligne</p>
+        <h2>Votre devis en 3 étapes, avec votre immatriculation</h2>
+        <p>Indiquez votre plaque et votre véhicule, choisissez vos prestations&nbsp;: votre devis détaillé
+        s’affiche immédiatement, ligne par ligne — pièces estimées et main-d’œuvre barémée —
+        puis envoyez-le au garage ou prenez rendez-vous dans la foulée.
+        Taux horaires atelier&nbsp;: <strong id="taux-horaire-affiche">T1 mécanique courante&nbsp;: 67,65&nbsp;€ HT/h · T2 mécanique complexe&nbsp;: 74,68&nbsp;€ HT/h · T3 diagnostic / électronique&nbsp;: 105&nbsp;€ HT/h</strong>.
+        Prix pièces indicatifs, établis à partir des tarifs publics Oscaro relevés le 17 décembre 2026
+        sur des véhicules courants (Peugeot 208, Renault Clio…), en marques équipementiers.</p>
       </div>
-      <div class="devis-grille">
-        <form class="formulaire" id="formulaire-devis" novalidate>
+
+      <div class="parcours" id="parcours-devis">
+        <ol class="etapes-devis" aria-label="Progression de votre devis">
+          <li data-indicateur="1" class="actif">
+            <button type="button" data-aller-etape="1" aria-current="step">
+              <span class="num" aria-hidden="true">1</span>
+              <span class="lib">Votre véhicule<small>Plaque et modèle</small></span>
+            </button>
+          </li>
+          <li data-indicateur="2">
+            <button type="button" data-aller-etape="2">
+              <span class="num" aria-hidden="true">2</span>
+              <span class="lib">Vos prestations<small>Prix dès TTC</small></span>
+            </button>
+          </li>
+          <li data-indicateur="3">
+            <button type="button" data-aller-etape="3">
+              <span class="num" aria-hidden="true">3</span>
+              <span class="lib">Votre devis<small>Détail et envoi</small></span>
+            </button>
+          </li>
+        </ol>
+
+        <form class="formulaire parcours-form" id="formulaire-devis" novalidate>
           <div class="erreur" id="erreur-devis" role="alert"></div>
-          <div class="champ">
-            <label for="devis-plaque">Plaque d’immatriculation <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(facultatif)</span></label>
-            <input type="text" class="plaque" id="devis-plaque" placeholder="AB-123-CD" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="11" aria-describedby="devis-plaque-aide devis-plaque-etat" />
-            <p class="aide" id="devis-plaque-aide">La plaque nous aide à identifier votre véhicule et préparer les bonnes pièces.</p>
-            <p class="plaque-etat" id="devis-plaque-etat" aria-live="polite"></p>
-          </div>
-          <div class="deux-colonnes">
-            <div class="champ">
-              <label for="devis-marque">Marque</label>
-              <input type="text" id="devis-marque" list="marques" placeholder="Ex. Peugeot" autocomplete="off" required />
-              <datalist id="marques">
-                <option value="Peugeot"></option><option value="Renault"></option><option value="Citroën"></option>
-                <option value="Dacia"></option><option value="Volkswagen"></option><option value="Toyota"></option>
-                <option value="Ford"></option><option value="Opel"></option><option value="Nissan"></option>
-                <option value="Hyundai"></option><option value="Kia"></option><option value="Fiat"></option>
-                <option value="Audi"></option><option value="BMW"></option><option value="Mercedes-Benz"></option>
-                <option value="Volvo"></option><option value="Tesla"></option><option value="Autre"></option>
-              </datalist>
+
+          <!-- ÉTAPE 1 : VÉHICULE -->
+          <div class="panneau-etape" data-panneau="1">
+            <h3 class="panneau-titre">Étape 1 — <span>Votre véhicule</span></h3>
+            <p class="panneau-intro">Commencez par votre plaque d’immatriculation, puis précisez votre véhicule&nbsp;: c’est lui qui détermine les pièces et les temps de main-d’œuvre.</p>
+
+            <div class="champ plaque-centre">
+              <label for="devis-plaque">Plaque d’immatriculation</label>
+              <div class="plaque-wrap">
+                <input type="text" class="plaque plaque-grande" id="devis-plaque" placeholder="AB-123-CD" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="11" aria-describedby="devis-plaque-aide devis-plaque-etat" />
+                <span class="plaque-bande gauche" aria-hidden="true"><span class="etoiles">★ ★ ★</span><span class="f">F</span></span>
+                <span class="plaque-bande droite" aria-hidden="true"><span class="dept">26</span><span class="dept-nom">Drôme</span></span>
+              </div>
+              <p class="aide" id="devis-plaque-aide">La plaque nous permettra de confirmer les pièces exactes pour votre véhicule avant l’intervention. Elle ne remplit pas automatiquement les informations ci-dessous&nbsp;: indiquez aussi la marque et le modèle pour obtenir votre devis tout de suite.</p>
+              <p class="plaque-etat" id="devis-plaque-etat" aria-live="polite"></p>
             </div>
+
             <div class="champ">
-              <label for="devis-modele">Modèle</label>
-              <input type="text" id="devis-modele" placeholder="Ex. 208" autocomplete="off" required />
-            </div>
-          </div>
-          <div class="deux-colonnes">
-            <div class="champ">
-              <label for="devis-motorisation">Motorisation</label>
-              <select id="devis-motorisation" required>
-                <option value="">— Choisissez —</option>
-                <option value="Essence">Essence</option>
-                <option value="Diesel">Diesel</option>
-                <option value="Hybride">Hybride</option>
-                <option value="Électrique">Électrique</option>
-                <option value="GPL">GPL</option>
+              <label for="devis-vehicule-connu">Véhicule fréquent <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(pré-remplit marque, modèle et motorisation)</span></label>
+              <select id="devis-vehicule-connu">
+                <option value="">— Choisissez, ou saisissez votre véhicule ci-dessous —</option>
               </select>
             </div>
-            <div class="champ">
-              <label for="devis-annee">Année</label>
-              <input type="number" id="devis-annee" inputmode="numeric" min="1990" max="2027" placeholder="Ex. 2019" required />
-            </div>
-          </div>
-          <fieldset class="champ" style="border:none;margin:0 0 20px;padding:0">
-            <legend class="champ-legende">Opérations à chiffrer <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(plusieurs choix possibles)</span></legend>
-            <div class="operations-grille" id="operations-grille"></div>
-            <p class="operations-compteur" id="operations-compteur" aria-live="polite"></p>
-          </fieldset>
-          <div class="deux-colonnes">
-            <div class="champ">
-              <label for="devis-nom">Nom <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(pour l’envoi au garage)</span></label>
-              <input type="text" id="devis-nom" autocomplete="name" placeholder="Votre nom" />
-            </div>
-            <div class="champ">
-              <label for="devis-telephone">Téléphone <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(pour l’envoi au garage)</span></label>
-              <input type="tel" id="devis-telephone" autocomplete="tel" placeholder="06 00 00 00 00" />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-rouge btn-envoyer" id="btn-calculer-devis">Calculer mon chiffrage</button>
-          <p class="form-note">Chiffrage immédiat, gratuit et sans engagement.</p>
-        </form>
 
-        <div class="devis-resultat" id="devis-resultat" aria-live="polite">
-          <p class="attente" id="devis-attente">
-            <strong>Votre chiffrage détaillé s’affichera ici.</strong><br />
-            Choisissez votre véhicule et vos opérations : chaque ligne indiquera les pièces estimées,
-            le temps barémé et la main-d’œuvre, puis le total HT, la TVA et le total TTC.
-          </p>
-          <div id="devis-contenu" style="display:none">
-            <p class="devis-prix-libelle">Total estimé TTC</p>
-            <p class="devis-prix" id="devis-prix"></p>
-            <p class="devis-vehicule" id="devis-vehicule"></p>
-            <ul class="chiffrage-lignes" id="chiffrage-lignes"></ul>
-            <ul class="devis-detail" id="devis-detail"></ul>
-            <p class="devis-mention">
-              <strong>Chiffrage indicatif</strong> — devis confirmé au garage après identification du véhicule
-              par plaque d’immatriculation et contrôle. Prix pièces indicatifs, établis à partir des tarifs
-              publics Oscaro relevés le 17 décembre 2026 et estimés en fourchette selon les références
-              possibles&nbsp;; les temps sont des temps barémés indicatifs. Le tarif définitif dépend de la
-              référence exacte des pièces et de l’état du véhicule.
-            </p>
-            <div class="chiffrage-actions">
-              <button type="button" class="btn btn-rouge" id="btn-envoyer-chiffrage">
-                Envoyer ce chiffrage au garage
-              </button>
-              <button type="button" class="btn btn-chrome" id="btn-rdv-devis">
-                Prendre rendez-vous avec ce chiffrage
-              </button>
-              <div class="deux">
-                <button type="button" class="btn btn-contour" id="btn-copier-chiffrage">Copier le devis</button>
-                <button type="button" class="btn btn-contour" id="btn-telecharger-chiffrage">Télécharger le devis</button>
+            <div class="deux-colonnes">
+              <div class="champ">
+                <label for="devis-marque">Marque</label>
+                <input type="text" id="devis-marque" list="marques" placeholder="Ex. Peugeot" autocomplete="off" required />
+                <datalist id="marques">
+                  <option value="Peugeot"></option><option value="Renault"></option><option value="Citroën"></option>
+                  <option value="Dacia"></option><option value="Volkswagen"></option><option value="Toyota"></option>
+                  <option value="Ford"></option><option value="Opel"></option><option value="Nissan"></option>
+                  <option value="Hyundai"></option><option value="Kia"></option><option value="Fiat"></option>
+                  <option value="Audi"></option><option value="BMW"></option><option value="Mercedes-Benz"></option>
+                  <option value="Volvo"></option><option value="Tesla"></option><option value="Autre"></option>
+                </datalist>
+              </div>
+              <div class="champ">
+                <label for="devis-modele">Modèle</label>
+                <input type="text" id="devis-modele" list="modeles-connus" placeholder="Ex. 208" autocomplete="off" required />
+                <datalist id="modeles-connus"></datalist>
               </div>
             </div>
-            <p class="devis-envoi-etat" id="devis-envoi-etat" aria-live="polite"></p>
-            <p class="doute-envoi" id="devis-doute" style="display:none">Un doute&nbsp;? Envoyez aussi ce chiffrage par SMS ou WhatsApp&nbsp;:</p>
-            <div class="repli-envoi" id="devis-repli">
-              <a class="btn btn-chrome" id="btn-sms-chiffrage" href="sms:+33752042647">Envoyer par SMS</a>
-              <a class="btn btn-contour" id="btn-whatsapp-chiffrage" href="https://wa.me/33752042647" target="_blank" rel="noopener">Envoyer par WhatsApp</a>
+
+            <p class="vehicule-reconnu" id="vehicule-reconnu" aria-live="polite"></p>
+
+            <div class="deux-colonnes">
+              <div class="champ">
+                <label for="devis-motorisation">Motorisation</label>
+                <select id="devis-motorisation" required>
+                  <option value="">— Choisissez —</option>
+                  <option value="Essence">Essence</option>
+                  <option value="Diesel">Diesel</option>
+                  <option value="Hybride">Hybride</option>
+                  <option value="Électrique">Électrique</option>
+                  <option value="GPL">GPL</option>
+                </select>
+              </div>
+              <div class="champ">
+                <label for="devis-annee">Année</label>
+                <input type="number" id="devis-annee" inputmode="numeric" min="1990" max="2027" placeholder="Ex. 2019" required />
+              </div>
+            </div>
+
+            <div class="champ">
+              <label for="devis-kilometrage">Kilométrage <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(si vous le connaissez)</span></label>
+              <input type="number" id="devis-kilometrage" inputmode="numeric" min="0" max="1500000" step="1000" placeholder="Ex. 85000" aria-describedby="devis-kilometrage-aide" />
+              <p class="aide" id="devis-kilometrage-aide">Il nous aide à vous conseiller sur les échéances d’entretien (distribution, bougies, filtres…).</p>
+            </div>
+
+            <div class="etape-actions">
+              <button type="button" class="btn btn-rouge" id="btn-etape1-continuer">Continuer : choisir mes prestations</button>
+            </div>
+            <p class="form-note">Devis immédiat, gratuit et sans engagement.</p>
+          </div>
+
+          <!-- ÉTAPE 2 : PRESTATIONS -->
+          <div class="panneau-etape" data-panneau="2" hidden>
+            <h3 class="panneau-titre">Étape 2 — <span>Vos prestations</span></h3>
+            <p class="panneau-intro">Cochez une ou plusieurs prestations&nbsp;: chaque prix «&nbsp;dès&nbsp;» comprend déjà les pièces estimées et la main-d’œuvre. Quand des travaux se recouvrent (roues déjà démontées, vidange comprise dans la révision…), le démontage commun est déduit de votre devis.</p>
+
+            <div class="recap-vehicule">
+              <span id="recap-vehicule-texte">Votre véhicule</span>
+              <button type="button" class="lien-modifier" data-aller-etape="1">Modifier le véhicule</button>
+            </div>
+
+            <div class="champ recherche-prestation">
+              <label for="recherche-operation">Rechercher une prestation</label>
+              <input type="text" id="recherche-operation" placeholder="Ex. vidange, plaquettes, distribution, batterie…" autocomplete="off" />
+            </div>
+            <div class="categories-prestations" role="group" aria-label="Catégorie de prestation">
+              <button type="button" class="cat-chip" data-cat="toutes" aria-pressed="true">Toutes</button>
+              <button type="button" class="cat-chip" data-cat="entretien" aria-pressed="false">Entretien</button>
+              <button type="button" class="cat-chip" data-cat="freinage" aria-pressed="false">Freinage</button>
+              <button type="button" class="cat-chip" data-cat="mecanique" aria-pressed="false">Mécanique</button>
+              <button type="button" class="cat-chip" data-cat="autres" aria-pressed="false">Batterie, clim, diagnostic</button>
+            </div>
+
+            <fieldset class="champ" style="border:none;margin:0;padding:0">
+              <legend class="champ-legende">Prestations à chiffrer <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(plusieurs choix possibles)</span></legend>
+              <div class="operations-grille" id="operations-grille"></div>
+              <p class="operations-aucun" id="operations-aucun">Aucune prestation ne correspond à cette recherche. Essayez un autre mot (vidange, frein, courroie…), ou appelez le garage au <a href="tel:+33752042647">07 52 04 26 47</a> pour un devis personnalisé.</p>
+              <p class="operations-compteur" id="operations-compteur" aria-live="polite"></p>
+            </fieldset>
+
+            <p class="selection-resume" id="selection-resume" aria-live="polite"></p>
+
+            <div class="etape-actions">
+              <button type="button" class="btn btn-contour btn-retour" data-aller-etape="1">Retour</button>
+              <button type="submit" class="btn btn-rouge" id="btn-calculer-devis">Voir mon devis</button>
+            </div>
+            <p class="form-note">Votre devis détaillé s’affiche à l’étape suivante, sans engagement.</p>
+          </div>
+
+          <!-- ÉTAPE 3 : DEVIS -->
+          <div class="panneau-etape" data-panneau="3" hidden>
+            <h3 class="panneau-titre">Étape 3 — <span>Votre devis</span></h3>
+            <p class="panneau-intro">Voici le détail de votre devis&nbsp;: pièces estimées, temps de main-d’œuvre barémé et taux horaires du garage, total HT, TVA et total TTC.</p>
+
+            <div class="devis-resultat" id="devis-resultat" aria-live="polite">
+              <p class="attente" id="devis-attente">
+                <strong>Votre devis détaillé s’affichera ici.</strong><br />
+                Revenez à l’étape 2 et choisissez vos prestations pour le calculer.
+              </p>
+              <div id="devis-contenu" style="display:none">
+                <p class="devis-prix-libelle">Total estimé TTC</p>
+                <p class="devis-prix" id="devis-prix"></p>
+                <p class="devis-vehicule" id="devis-vehicule"></p>
+                <ul class="chiffrage-lignes" id="chiffrage-lignes"></ul>
+                <ul class="devis-detail" id="devis-detail"></ul>
+                <p class="devis-mention">
+                  <strong>Devis indicatif</strong> — devis confirmé au garage après identification du véhicule
+                  par plaque d’immatriculation et contrôle. Prix pièces indicatifs, établis à partir des tarifs
+                  publics Oscaro relevés le 17 décembre 2026 et estimés en fourchette selon les références
+                  possibles&nbsp;; les temps sont des temps barémés indicatifs. Le tarif définitif dépend de la
+                  référence exacte des pièces et de l’état du véhicule.
+                </p>
+                <div class="devis-contact">
+                  <div class="deux-colonnes">
+                    <div class="champ">
+                      <label for="devis-nom">Nom <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(pour l’envoi au garage)</span></label>
+                      <input type="text" id="devis-nom" autocomplete="name" placeholder="Votre nom" />
+                    </div>
+                    <div class="champ">
+                      <label for="devis-telephone">Téléphone <span style="text-transform:none;letter-spacing:0;color:var(--texte-3)">(pour l’envoi au garage)</span></label>
+                      <input type="tel" id="devis-telephone" autocomplete="tel" placeholder="06 00 00 00 00" />
+                    </div>
+                  </div>
+                </div>
+                <div class="chiffrage-actions">
+                  <button type="button" class="btn btn-rouge" id="btn-envoyer-chiffrage">
+                    Envoyer ce devis au garage
+                  </button>
+                  <button type="button" class="btn btn-chrome" id="btn-rdv-devis">
+                    Prendre rendez-vous avec ce devis
+                  </button>
+                  <div class="deux">
+                    <button type="button" class="btn btn-contour" id="btn-copier-chiffrage">Copier le devis</button>
+                    <button type="button" class="btn btn-contour" id="btn-telecharger-chiffrage">Télécharger le devis</button>
+                  </div>
+                </div>
+                <p class="devis-envoi-etat" id="devis-envoi-etat" aria-live="polite"></p>
+                <p class="doute-envoi" id="devis-doute" style="display:none">Un doute&nbsp;? Envoyez aussi ce devis par SMS ou WhatsApp&nbsp;:</p>
+                <div class="repli-envoi" id="devis-repli">
+                  <a class="btn btn-chrome" id="btn-sms-chiffrage" href="sms:+33752042647">Envoyer par SMS</a>
+                  <a class="btn btn-contour" id="btn-whatsapp-chiffrage" href="https://wa.me/33752042647" target="_blank" rel="noopener">Envoyer par WhatsApp</a>
+                </div>
+              </div>
+              <p class="devis-incompatible" id="devis-incompatible" role="status"></p>
+            </div>
+
+            <div class="etape-actions">
+              <button type="button" class="btn btn-contour btn-retour" data-aller-etape="2">Retour aux prestations</button>
+              <button type="button" class="btn btn-contour" data-aller-etape="1">Modifier le véhicule</button>
             </div>
           </div>
-          <p class="devis-incompatible" id="devis-incompatible" role="status"></p>
-        </div>
+        </form>
       </div>
     </div>
   </section>
@@ -1296,12 +1521,53 @@
     return OPERATIONS.filter(function (o) { return o.id === id; })[0];
   }
   function majCompteurOperations() {
-    var n = Object.keys(operationsChoisies).length;
+    var choisies = OPERATIONS.filter(function (o) { return operationsChoisies[o.id]; });
+    var n = choisies.length;
     compteurOperations.innerHTML = n
-      ? "<strong>" + n + (n > 1 ? " opérations choisies" : " opération choisie") + "</strong> — cliquez sur « Calculer mon chiffrage »."
-      : "Choisissez au moins une opération.";
+      ? "<strong>" + n + (n > 1 ? " prestations choisies" : " prestation choisie") + "</strong> — cliquez sur « Voir mon devis »."
+      : "Choisissez au moins une prestation.";
     document.getElementById("btn-calculer-devis").textContent =
-      n ? "Calculer mon chiffrage (" + n + ")" : "Calculer mon chiffrage";
+      n ? "Voir mon devis (" + n + (n > 1 ? " prestations" : " prestation") + ")" : "Voir mon devis";
+    var resume = document.getElementById("selection-resume");
+    if (resume) {
+      resume.innerHTML = n
+        ? "<strong>Votre sélection :</strong> " + choisies.map(function (o) { return o.nom; }).join(" · ") +
+          ". Le détail pièces + main-d’œuvre et les déductions éventuelles s’affichent à l’étape 3."
+        : "<strong>Aucune prestation choisie pour le moment.</strong> Cochez par exemple la vidange, la révision ou les plaquettes de frein pour obtenir votre devis.";
+    }
+  }
+  var CATEGORIES_OPERATIONS = {
+    "vidange": "entretien", "revision": "entretien", "filtre-air": "entretien",
+    "filtre-habitacle": "entretien", "filtre-carburant": "entretien", "bougies": "entretien",
+    "plaquettes-av": "freinage", "disques-av": "freinage", "plaquettes-ar": "freinage",
+    "liquide-frein": "freinage",
+    "distribution": "mecanique", "courroie-accessoire": "mecanique", "embrayage": "mecanique",
+    "amortisseurs-av": "mecanique", "amortisseurs-ar": "mecanique", "geometrie": "mecanique",
+    "batterie": "autres", "climatisation": "autres", "diagnostic": "autres"
+  };
+  var MOTS_CLES_OPERATIONS = {
+    "vidange": "huile moteur entretien",
+    "revision": "entretien complet controle vidange filtres",
+    "filtre-air": "air moteur admission",
+    "filtre-habitacle": "pollen clim interieur odeurs",
+    "filtre-carburant": "gazole diesel essence",
+    "plaquettes-av": "frein freinage avant",
+    "disques-av": "frein freinage avant disques",
+    "plaquettes-ar": "frein freinage arriere",
+    "liquide-frein": "frein purge dot",
+    "distribution": "courroie kit pompe eau",
+    "courroie-accessoire": "alternateur courroie",
+    "embrayage": "boite vitesse patine pedale",
+    "amortisseurs-av": "suspension avant tenue route",
+    "amortisseurs-ar": "suspension arriere tenue route",
+    "geometrie": "parallelisme train roulant direction pneus",
+    "batterie": "demarrage start stop",
+    "climatisation": "clim recharge froid gaz",
+    "bougies": "allumage essence",
+    "diagnostic": "voyant defaut electronique panne valise"
+  };
+  function normaliserTexte(t) {
+    return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
   OPERATIONS.forEach(function (op) {
     var desTTC = Math.round((op.pieces[0] + op.temps * tauxHT(op.taux)) * (1 + TAUX_TVA) / 5) * 5;
@@ -1309,9 +1575,13 @@
     bouton.type = "button";
     bouton.className = "operation";
     bouton.setAttribute("aria-pressed", "false");
+    bouton.setAttribute("data-operation", op.id);
+    bouton.setAttribute("data-categorie", CATEGORIES_OPERATIONS[op.id] || "autres");
+    bouton.setAttribute("data-recherche", normaliserTexte(op.nom + " " + (MOTS_CLES_OPERATIONS[op.id] || "") + " " + (op.note || "")));
     bouton.innerHTML =
       '<span class="op-nom"></span>' +
-      '<span class="op-meta">' + heures(op.temps) + " de main-d’œuvre " + op.taux + " · dès " + desTTC + " € TTC" +
+      '<span class="op-prix"><small>dès</small> <b>' + desTTC + ' €</b> <small>TTC</small></span>' +
+      '<span class="op-meta">Pièces + ' + heures(op.temps) + " de main-d’œuvre " + op.taux +
       (op.note ? " · " + op.note : "") + "</span>" +
       '<span class="op-etat"><span class="op-case" aria-hidden="true"></span><span class="op-etat-texte">Ajouter</span></span>';
     bouton.querySelector(".op-nom").textContent = op.nom;
@@ -1338,11 +1608,142 @@
   });
   majCompteurOperations();
 
+
+  /* ---------------- Parcours guidé devis : 3 étapes ---------------- */
+  var etapeActuelle = 1;
+  var categorieChoisie = "toutes";
+
+  function vehiculeSaisi() {
+    var kmBrut = document.getElementById("devis-kilometrage").value.trim();
+    return {
+      plaque: formaterPlaque(document.getElementById("devis-plaque").value),
+      marque: document.getElementById("devis-marque").value.trim(),
+      modele: document.getElementById("devis-modele").value.trim(),
+      motorisation: document.getElementById("devis-motorisation").value,
+      annee: Number(document.getElementById("devis-annee").value),
+      kilometrage: kmBrut === "" ? null : Number(kmBrut)
+    };
+  }
+  function formatKm(km) {
+    return String(Math.round(km)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " km";
+  }
+  function majRecapVehicule() {
+    var v = vehiculeSaisi();
+    var zone = document.getElementById("recap-vehicule-texte");
+    if (!zone) return;
+    var texte = [v.marque, v.modele, v.motorisation, v.annee ? "(" + v.annee + ")" : "",
+      v.kilometrage !== null && !isNaN(v.kilometrage) ? "· " + formatKm(v.kilometrage) : ""]
+      .filter(Boolean).join(" ");
+    zone.innerHTML = (v.plaque ? '<span class="plaque-recap"></span>' : "") + "<span></span>";
+    if (v.plaque) zone.querySelector(".plaque-recap").textContent = v.plaque;
+    zone.querySelector("span:last-child").textContent = texte || "Votre véhicule";
+  }
+  function allerEtape(n, defiler) {
+    etapeActuelle = n;
+    document.querySelectorAll("[data-panneau]").forEach(function (panneau) {
+      panneau.hidden = Number(panneau.getAttribute("data-panneau")) !== n;
+    });
+    document.querySelectorAll("[data-indicateur]").forEach(function (ind) {
+      var num = Number(ind.getAttribute("data-indicateur"));
+      ind.classList.toggle("actif", num === n);
+      ind.classList.toggle("fait", num < n);
+      var bouton = ind.querySelector("button");
+      if (bouton) {
+        if (num === n) bouton.setAttribute("aria-current", "step");
+        else bouton.removeAttribute("aria-current");
+      }
+      var pastille = ind.querySelector(".num");
+      if (pastille) pastille.textContent = num < n ? "✓" : String(num);
+    });
+    document.getElementById("erreur-devis").classList.remove("visible");
+    majRecapVehicule();
+    if (defiler !== false) {
+      document.getElementById("parcours-devis").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  function validerEtapeVehicule() {
+    var v = vehiculeSaisi();
+    document.getElementById("devis-plaque").value = v.plaque;
+    majPlaqueDevis();
+    var champs = [
+      ["devis-marque", !!v.marque, "la marque"],
+      ["devis-modele", !!v.modele, "le modèle"],
+      ["devis-motorisation", !!v.motorisation, "la motorisation"],
+      ["devis-annee", !!v.annee && v.annee >= 1990 && v.annee <= 2027, "une année valide"],
+      ["devis-kilometrage", v.kilometrage === null || (!isNaN(v.kilometrage) && v.kilometrage >= 0 && v.kilometrage <= 1500000), "un kilométrage valide"]
+    ];
+    var manquants = [], premier = null;
+    champs.forEach(function (c) {
+      var champ = document.getElementById(c[0]);
+      champ.setAttribute("aria-invalid", c[1] ? "false" : "true");
+      if (!c[1]) { manquants.push(c[2]); if (!premier) premier = champ; }
+    });
+    if (manquants.length) {
+      var erreurDevis = document.getElementById("erreur-devis");
+      erreurDevis.textContent = "Il manque : " + manquants.join(", ") +
+        " pour continuer. La plaque seule ne suffit pas à identifier votre véhicule : précisez ces informations, la plaque nous servira à confirmer les pièces exactes.";
+      erreurDevis.classList.add("visible");
+      erreurDevis.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (premier) premier.focus({ preventScroll: true });
+      return false;
+    }
+    return true;
+  }
+  document.getElementById("btn-etape1-continuer").addEventListener("click", function () {
+    if (validerEtapeVehicule()) allerEtape(2);
+  });
+  document.querySelectorAll("[data-aller-etape]").forEach(function (bouton) {
+    bouton.addEventListener("click", function () {
+      var cible = Number(bouton.getAttribute("data-aller-etape"));
+      if (cible === etapeActuelle) return;
+      if (cible < etapeActuelle) { allerEtape(cible); return; }
+      if (cible === 2 && validerEtapeVehicule()) { allerEtape(2); return; }
+      if (cible === 3) {
+        if (!validerEtapeVehicule()) { allerEtape(1); return; }
+        if (dernierDevis) { allerEtape(3); return; }
+        allerEtape(2);
+        var erreurDevis = document.getElementById("erreur-devis");
+        erreurDevis.textContent = "Choisissez au moins une prestation, puis cliquez sur « Voir mon devis ».";
+        erreurDevis.classList.add("visible");
+      }
+    });
+  });
+
+  /* Recherche + catégories de prestations (étape 2) */
+  function filtrerOperations() {
+    var q = normaliserTexte(document.getElementById("recherche-operation").value.trim());
+    var visibles = 0;
+    grilleOperations.querySelectorAll(".operation").forEach(function (bouton) {
+      var okCat = categorieChoisie === "toutes" || bouton.getAttribute("data-categorie") === categorieChoisie;
+      var okTexte = !q || bouton.getAttribute("data-recherche").indexOf(q) !== -1;
+      var visible = okCat && okTexte;
+      bouton.style.display = visible ? "" : "none";
+      if (visible) visibles += 1;
+    });
+    document.getElementById("operations-aucun").classList.toggle("visible", visibles === 0);
+  }
+  document.getElementById("recherche-operation").addEventListener("input", filtrerOperations);
+  document.querySelectorAll(".cat-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      categorieChoisie = chip.getAttribute("data-cat");
+      document.querySelectorAll(".cat-chip").forEach(function (c) {
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      filtrerOperations();
+    });
+  });
+  allerEtape(1, false);
+
   document.getElementById("formulaire-devis").addEventListener("submit", function (e) {
     e.preventDefault();
     var auto = recalculAuto; recalculAuto = false;
     var erreurDevis = document.getElementById("erreur-devis");
     erreurDevis.classList.remove("visible");
+    // Entrée clavier à l'étape 1 : on avance à l'étape 2, on ne calcule pas encore.
+    if (!auto && etapeActuelle === 1) {
+      if (validerEtapeVehicule()) allerEtape(2);
+      return;
+    }
 
     var plaqueDevis = formaterPlaque(document.getElementById("devis-plaque").value);
     document.getElementById("devis-plaque").value = plaqueDevis;
@@ -1351,16 +1752,22 @@
     var modele = document.getElementById("devis-modele").value.trim();
     var motorisation = document.getElementById("devis-motorisation").value;
     var annee = Number(document.getElementById("devis-annee").value);
+    var kmBrut = document.getElementById("devis-kilometrage").value.trim();
+    var kilometrage = kmBrut === "" ? null : Number(kmBrut);
     var choisies = OPERATIONS.filter(function (o) { return operationsChoisies[o.id]; });
 
-    var manquants = [];
-    if (!marque) manquants.push("la marque");
-    if (!modele) manquants.push("le modèle");
-    if (!motorisation) manquants.push("la motorisation");
-    if (!annee || annee < 1990 || annee > 2027) manquants.push("une année valide");
-    if (!choisies.length) manquants.push("au moins une opération");
+    var manquants = [], vehiculeIncomplet = false;
+    if (!marque) { manquants.push("la marque"); vehiculeIncomplet = true; }
+    if (!modele) { manquants.push("le modèle"); vehiculeIncomplet = true; }
+    if (!motorisation) { manquants.push("la motorisation"); vehiculeIncomplet = true; }
+    if (!annee || annee < 1990 || annee > 2027) { manquants.push("une année valide"); vehiculeIncomplet = true; }
+    if (kilometrage !== null && (isNaN(kilometrage) || kilometrage < 0 || kilometrage > 1500000)) {
+      manquants.push("un kilométrage valide"); vehiculeIncomplet = true;
+    }
+    if (!choisies.length) manquants.push("au moins une prestation");
     if (manquants.length) {
-      erreurDevis.textContent = "Il manque : " + manquants.join(", ") + " pour calculer votre chiffrage.";
+      if (!auto) allerEtape(vehiculeIncomplet ? 1 : 2, false);
+      erreurDevis.textContent = "Il manque : " + manquants.join(", ") + " pour calculer votre devis.";
       erreurDevis.classList.add("visible");
       if (!auto) erreurDevis.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -1382,6 +1789,7 @@
         ". Retirez-les de votre sélection, ou contactez le garage pour un conseil personnalisé.";
       incompatible.classList.add("visible");
       dernierDevis = null;
+      if (!auto) allerEtape(3);
       return;
     }
     incompatible.classList.remove("visible");
@@ -1451,7 +1859,8 @@
     var totalHT = [piecesHT[0] + moHT, piecesHT[1] + moHT];
     var tva = [totalHT[0] * TAUX_TVA, totalHT[1] * TAUX_TVA];
     var totalTTC = [totalHT[0] + tva[0], totalHT[1] + tva[1]];
-    var vehicule = marque + " " + modele + " " + motorisation + " (" + annee + ")";
+    var vehicule = marque + " " + modele + " " + motorisation + " (" + annee + ")" +
+      (kilometrage !== null ? " · " + formatKm(kilometrage) : "");
 
     document.getElementById("devis-prix").innerHTML =
       Math.round(totalTTC[0]) + " € <span>–</span> " + Math.round(totalTTC[1]) + " €";
@@ -1493,6 +1902,7 @@
     }
     document.getElementById("devis-detail").innerHTML =
       (plaqueDevis ? "<li><span class=\"cle\">Plaque d’immatriculation</span><span class=\"val\">" + plaqueDevis + "</span></li>" : "") +
+      (kilometrage !== null ? "<li><span class=\"cle\">Kilométrage</span><span class=\"val\">" + formatKm(kilometrage) + "</span></li>" : "") +
       "<li><span class=\"cle\">Pièces (total)</span><span class=\"val\">" + fourchetteHT(piecesHT[0], piecesHT[1]) + "</span></li>" +
       lignesMoHtml +
       "<li><span class=\"cle\">Total HT</span><span class=\"val\">" + fourchetteHT(totalHT[0], totalHT[1]) + "</span></li>" +
@@ -1520,7 +1930,7 @@
     }).join("\n");
     if (codesTauxUtilises.length > 1) texteMo += "\nMain-d’œuvre (total) : " + eurosHT(moHT);
     var texte =
-      "Chiffrage en ligne — Garage TDM 26 Allex (indicatif, à confirmer au garage après identification par plaque)\n" +
+      "Devis en ligne — Garage TDM 26 Allex (indicatif, à confirmer au garage après identification par plaque)\n" +
       "Prix pièces indicatifs, établis à partir des tarifs publics Oscaro relevés le 17/12/2026.\n" +
       "Véhicule : " + vehicule + (plaqueDevis ? " — plaque " + plaqueDevis : "") + "\n" +
       "Taux horaires atelier : " + ["T1", "T2", "T3"].map(function (code) {
@@ -1538,6 +1948,7 @@
       operations: choisies.map(function (o) { return o.nom; }),
       vehicule: vehicule,
       plaque: plaqueDevis,
+      kilometrage: kilometrage,
       totalTTC: totalTTC,
       texte: texte
     };
@@ -1545,9 +1956,7 @@
     etat.textContent = ""; etat.className = "devis-envoi-etat";
     afficherRepliChiffrage(null);
 
-    if (!auto && window.innerWidth <= 900) {
-      document.getElementById("devis-resultat").scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    if (!auto) allerEtape(3);
   });
 
   document.getElementById("btn-rdv-devis").addEventListener("click", function () {
@@ -1600,10 +2009,10 @@
     var nom = document.getElementById("devis-nom").value.trim();
     var telephone = document.getElementById("devis-telephone").value.trim();
     if (!nom || !telephone) {
-      etat.textContent = "Ajoutez votre nom et votre téléphone dans le formulaire ci-dessus pour que le garage puisse vous recontacter, puis réessayez.";
+      etat.textContent = "Ajoutez votre nom et votre téléphone juste au-dessus pour que le garage puisse vous recontacter, puis réessayez.";
       etat.className = "devis-envoi-etat echec";
-      document.getElementById("devis-nom").focus();
-      document.getElementById("formulaire-devis").scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("devis-nom").scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("devis-nom").focus({ preventScroll: true });
       return;
     }
     envoiChiffrageEnCours = true;
@@ -1612,11 +2021,12 @@
     etat.textContent = ""; etat.className = "devis-envoi-etat";
     afficherRepliChiffrage(null);
     var texteRepli =
-      "Bonjour, voici mon chiffrage en ligne — Garage TDM 26 Allex\n" +
+      "Bonjour, voici mon devis en ligne — Garage TDM 26 Allex\n" +
       "Nom : " + nom + "\nTéléphone : " + telephone + "\n" + dernierDevis.texte;
     envoyerAuGarage({
-      _subject: "Chiffrage en ligne — " + dernierDevis.operations.join(" + ") +
-        " — " + dernierDevis.vehicule + " — " + nom,
+      _subject: "Devis en ligne — " + dernierDevis.operations.join(" + ") +
+        " — " + dernierDevis.vehicule +
+        (dernierDevis.plaque ? " — plaque " + dernierDevis.plaque : "") + " — " + nom,
       _template: "table",
       _captcha: "false",
       _honey: "",
@@ -1624,21 +2034,23 @@
       "Téléphone": telephone,
       "Véhicule": dernierDevis.vehicule,
       "Plaque d’immatriculation": dernierDevis.plaque || "Non renseignée",
+      "Kilométrage": dernierDevis.kilometrage !== null && dernierDevis.kilometrage !== undefined
+        ? formatKm(dernierDevis.kilometrage) : "Non renseigné",
       "Opérations": dernierDevis.operations.join(", "),
-      "Chiffrage détaillé (indicatif)": dernierDevis.texte,
-      "Source": "Site garage-tdm26-allex.fr — chiffrage en ligne"
+      "Devis détaillé (indicatif)": dernierDevis.texte,
+      "Source": "Site garage-tdm26-allex.fr — devis en ligne (parcours 3 étapes)"
     }).then(function () {
-      etat.textContent = "Chiffrage envoyé au garage ! Il vous recontactera au " + telephone + " pour confirmer le devis après identification par plaque.";
+      etat.textContent = "Devis envoyé au garage ! Il vous recontactera au " + telephone + " pour confirmer le devis après identification par plaque.";
       etat.className = "devis-envoi-etat ok";
       afficherRepliChiffrage(texteRepli, true);
     }, function () {
-      etat.textContent = "L’envoi automatique n’a pas abouti. Envoyez ce chiffrage au garage en un tap par SMS ou WhatsApp ci-dessous (texte déjà rempli), ou appelez le 07 52 04 26 47.";
+      etat.textContent = "L’envoi automatique n’a pas abouti. Envoyez ce devis au garage en un tap par SMS ou WhatsApp ci-dessous (texte déjà rempli), ou appelez le 07 52 04 26 47.";
       etat.className = "devis-envoi-etat echec";
       afficherRepliChiffrage(texteRepli);
     }).then(function () {
       envoiChiffrageEnCours = false;
       bouton.disabled = false;
-      bouton.textContent = "Envoyer ce chiffrage au garage";
+      bouton.textContent = "Envoyer ce devis au garage";
     });
   });
 
@@ -2489,6 +2901,97 @@
   });
   majModelesFiltres();
   afficherFiltres();
+  /* Pré-remplissage du devis depuis la base Filtres : véhicules fréquents
+     et reconnaissance marque + modèle (la plaque seule n'identifie pas
+     le véhicule sans service d'immatriculation dédié). */
+  var selectVehiculeConnu = document.getElementById("devis-vehicule-connu");
+  var listeModelesConnus = document.getElementById("modeles-connus");
+  var zoneReconnu = document.getElementById("vehicule-reconnu");
+  var vehiculeReconnuActuel = null;
+  if (selectVehiculeConnu) {
+    FILTRES_DB.forEach(function (v, i) {
+      var o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = v.marque + " " + v.modele + " — " + v.moteur + " (" + v.annees + ")";
+      selectVehiculeConnu.appendChild(o);
+    });
+  }
+  function majModelesConnusDevis() {
+    if (!listeModelesConnus) return;
+    var marque = normaliserTexte(document.getElementById("devis-marque").value.trim());
+    listeModelesConnus.innerHTML = "";
+    FILTRES_DB.forEach(function (v) {
+      if (marque && normaliserTexte(v.marque) !== marque) return;
+      var o = document.createElement("option");
+      o.value = v.modele;
+      o.label = v.marque + " " + v.modele + " " + v.moteur;
+      listeModelesConnus.appendChild(o);
+    });
+  }
+  function motorisationDepuisCarb(carb) {
+    var c = normaliserTexte(carb);
+    if (c.indexOf("diesel") !== -1) return "Diesel";
+    if (c.indexOf("hybride") !== -1) return "Hybride";
+    if (c.indexOf("electrique") !== -1) return "Électrique";
+    return "Essence";
+  }
+  function appliquerVehiculeConnu(v, remplirMarqueModele) {
+    if (!v) return;
+    if (remplirMarqueModele) {
+      document.getElementById("devis-marque").value = v.marque;
+      document.getElementById("devis-modele").value = v.modele;
+    }
+    document.getElementById("devis-motorisation").value = motorisationDepuisCarb(v.carb);
+    var anneeDebut = String(v.annees).match(/\d{4}/);
+    if (anneeDebut) {
+      document.getElementById("devis-annee").placeholder = "Ex. " + anneeDebut[0] + " (" + v.annees + ")";
+    }
+    vehiculeReconnuActuel = v;
+    zoneReconnu.innerHTML =
+      "<strong>Véhicule reconnu dans notre base :</strong> " + v.marque + " " + v.modele +
+      " (" + v.annees + ") · " + v.moteur + " · " + v.carb +
+      ". Motorisation pré-remplie — vérifiez l’année et le kilométrage." +
+      "<br />Filtres de référence : huile " + v.huile[0] + " · air " + v.air[0] +
+      " (confirmés par plaque avant commande).";
+    zoneReconnu.classList.add("visible");
+    majModelesConnusDevis();
+  }
+  function chercherVehiculeConnu() {
+    var marque = normaliserTexte(document.getElementById("devis-marque").value.trim());
+    var modele = normaliserTexte(document.getElementById("devis-modele").value.trim());
+    if (!marque || !modele) return null;
+    var trouve = null;
+    FILTRES_DB.forEach(function (v) {
+      if (trouve || normaliserTexte(v.marque) !== marque) return;
+      var m = normaliserTexte(v.modele);
+      var base = m.split(" ")[0];
+      if (m === modele || base === modele || m.indexOf(modele + " ") === 0) trouve = v;
+    });
+    return trouve;
+  }
+  if (selectVehiculeConnu) {
+    selectVehiculeConnu.addEventListener("change", function () {
+      if (selectVehiculeConnu.value === "") return;
+      appliquerVehiculeConnu(FILTRES_DB[Number(selectVehiculeConnu.value)], true);
+      document.getElementById("devis-annee").focus();
+    });
+  }
+  ["devis-marque", "devis-modele"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      if (id === "devis-marque") majModelesConnusDevis();
+      var v = chercherVehiculeConnu();
+      if (v && v !== vehiculeReconnuActuel) {
+        appliquerVehiculeConnu(v, false);
+      } else if (!v && vehiculeReconnuActuel) {
+        vehiculeReconnuActuel = null;
+        zoneReconnu.classList.remove("visible");
+        zoneReconnu.textContent = "";
+        if (selectVehiculeConnu) selectVehiculeConnu.value = "";
+      }
+    });
+  });
+  majModelesConnusDevis();
+
 
   /* ---------------- Agenda ---------------- */
   // Horaires du garage : lundi au vendredi, 9 h-12 h et 14 h-18 h. Fermé samedi et dimanche.
